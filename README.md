@@ -1,45 +1,61 @@
-# Pla de neteja setmanal
+# North Pole Factory Rush
 
-Aplicació estàtica que mostra la tasca de neteja que toca segons el dia, en català, castellà o portuguès.
+A small Christmas workshop game in the style of *Dinner Dash*. Letters keep arriving at Santa's mailbox and a single elf has to turn them into presents before sunrise.
 
-## Estructura dels fitxers
+**Level 1 loop:** take a letter from the mailbox → dispense the toy → wrap it → load it onto the sledge → send the sledge off by tapping the reindeer.
 
-- **`plan-data.js`** — tot el contingut del pla (tasques, temps, textos, en els 3 idiomes) i la data d'inici del cicle. **És l'únic fitxer que cal editar per canviar el pla.**
-- `app.js` — la lògica de l'aplicació (calcula quina setmana toca, pinta la pantalla). No cal tocar-lo mai.
-- `style.css` — l'aparença visual. Només cal tocar-lo si es vol canviar el disseny.
-- `index.html` — l'esquelet de la pàgina.
+## How to play
 
-## Com editar el pla
+- Glowing stations are the ones that have work to do. You choose the order; the elf does one job at a time and ignores taps until he finishes.
+- Tap the **sledge** to load a finished gift (it holds up to 4). Tap the **reindeer** to send it off. It can leave partly loaded, but never empty. It comes back through the door after a while.
+- Deliver at least **10 presents** before the night-to-sunrise bar fills (3 minutes). You can deliver more for extra stars.
+- If the mailbox overflows, you lose the level. The mailbox changes to the overflowing one at 8 letters; a letter arriving with 9 already waiting makes it spill.
+- Stars at sunrise: **1★** 10+ presents, **2★** 14+, **3★** 18+. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
 
-Obre `plan-data.js` amb qualsevol editor de text (fins i tot el Bloc de notes o l'editor de fitxers de GitHub) i canvia els textos entre cometes. Per exemple, per canviar el temps de la cuina:
+## Run locally
 
-```js
-["30 min", "Cuina", "fogons, taulell, aigüera, microones, armaris per fora"],
+It is a static site: no build step, no dependencies.
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
 ```
 
-Canvia `"30 min"` pel que calgui, o el text de l'explicació. Desa el fitxer i ja està — no cal tocar res més.
+## Deploy (GitHub + Vercel)
 
-Si mai cal moure la data d'inici del cicle (ara la setmana 1 comença el 7/9/2026), es canvia a la primera línia del fitxer:
+1. Create an empty repository on GitHub and push this folder to it.
+2. On [vercel.com](https://vercel.com) choose **Add New → Project**, import the repository.
+3. Framework Preset: **Other**. Leave Build Command and Output Directory empty (the root is served as-is). Deploy.
 
-```js
-const ANCHOR_DATE = "2026-09-07";
+Every push to the main branch redeploys automatically.
+
+## Project structure
+
+```
+index.html        page markup (menu, scene, stations, UI)
+style.css         layout and effects
+game.js           game logic
+assets/
+  scene.jpg       workshop background (sledge and mailbox removed from it)
+  menu.jpg        world-map main menu
+  sledge.webp     sledge + reindeer layer (animated on departure)
+  elf.png, mailbox*.png, counter.webp, timebar*.webp
+  rings/          outline glows for each station (ring-0 mailbox … ring-5 full mailbox)
+  toys/           the three toys and their wrapped versions
 ```
 
-## Desplegar a Vercel
+## Tweaking the game
 
-**Opció A — sense compte de GitHub (la més ràpida):**
-1. Ves a https://vercel.com i inicia sessió (pots fer-ho amb un correu).
-2. Fes clic a "Add New… → Project".
-3. Tria "Deploy without Git" / arrossega aquesta carpeta sencera a la finestra del navegador.
-4. Vercel el publica en pocs segons i et dona una URL (tipus `pla-neteja.vercel.app`).
+Constants at the top of `game.js`:
 
-**Opció B — amb GitHub (si vols poder-lo editar més endavant des del navegador):**
-1. Crea un repositori nou a GitHub (per exemple `pla-neteja`).
-2. Puja aquesta carpeta al repositori ("uploading an existing file" i arrossega els 4 fitxers).
-3. A Vercel: "Add New… → Project" → "Import Git Repository" → tria el repositori.
-4. Deixa la configuració per defecte (és HTML estàtic, no cal build) i fes "Deploy".
+| Constant | Meaning |
+|---|---|
+| `DUR` | night length in ms (180000 = 3 min) |
+| `GOAL` | presents needed to win (10) |
+| `STARS` | present counts for 1, 2 and 3 stars |
+| `AWAY` | ms the sledge stays away after departing |
+| `H`, `R` | on-screen height of each toy (% of the scene) |
 
-## Actualitzar-lo després de publicat
+The letter pace is in `spawn()` (starts every 10 s, speeds up with each delivery down to 5.5 s). The mailbox capacity (9) is in the same function.
 
-- **Opció A (sense GitHub):** edita `plan-data.js` al teu ordinador i torna a arrossegar la carpeta a Vercel.
-- **Opció B (amb GitHub):** edita `plan-data.js` directament a la web de GitHub (botó del llapis ✏️) i fes "Commit". Vercel el republica sol en un minut.
+All positions (stations, belts, elf spots) are percentages of a 1344×756 scene, so everything scales with the screen.

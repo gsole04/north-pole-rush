@@ -1,57 +1,25 @@
 <!DOCTYPE html>
-<html lang="ca">
-<head>
-<meta charset="UTF-8">
-<title>Pla de neteja — aquesta setmana</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="wrap">
-  <h1 id="pageTitle">Pla de neteja</h1>
-  <div class="sub" id="subtitle">Tria un dia i et diu la tasca rotativa d'aquella setmana</div>
-
-  <div class="controls">
-    <div class="datebar">
-      <label for="datepick" id="dayLabel">Dia</label>
-      <input type="date" id="datepick">
-    </div>
-    <div class="langbar">
-      <label for="langpick" id="langLabel">Idioma</label>
-      <select id="langpick">
-        <option value="ca">Català</option>
-        <option value="es">Castellà</option>
-        <option value="pt">Português</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="tag" id="weekTag"></div>
-
-  <div class="card">
-    <h3 id="fixedHeader">Cada setmana, sempre</h3>
-    <ul class="fixed" id="fixedList"></ul>
-  </div>
-
-  <details id="fullPlanDetails">
-    <summary id="fullPlanToggle">Veure el pla complet</summary>
-    <div class="card" style="margin-top:12px;">
-      <h3 id="fixedFullHeader">Tasques fixes (cada setmana)</h3>
-      <ul class="fixed" id="fixedFullList"></ul>
-    </div>
-    <div class="card">
-      <h3 id="rotativaFullHeader">Franja rotativa (cicle de 4 setmanes)</h3>
-      <ul class="fixed" id="rotativaFullList"></ul>
-    </div>
-    <div class="card">
-      <h3 id="cicleFullHeader">Cicle trimestral / semestral (6 mesos)</h3>
-      <table id="cicleFullTable"></table>
-    </div>
-  </details>
-
-  <footer id="footer"></footer>
+<html lang="en"><head><meta charset="utf-8">
+<title>North Pole Factory Rush</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="stage">
+ <img id="mail" alt="">
+ <div id="sl"><img id="slimg" src="assets/sledge.webp" alt="" style="left:59.301%;top:51.72%;width:37.277%;height:44.312%"><b class="bd bs" id="q3" style="left:66.8%;top:78.5%">0/4</b></div>
+ <div id="card"></div>
+ <div class="hs" id="h0" style="left:1.6%;top:62%;width:12%;height:33%"></div>
+ <div class="hs" id="h1" style="left:19.7%;top:13%;width:20.8%;height:52%"></div>
+ <div class="hs" id="h2" style="left:59.9%;top:16%;width:17.2%;height:48%"></div>
+ <div class="hs" id="h3" style="left:59.5%;top:65.5%;width:22%;height:28%"></div>
+ <div class="hs" id="h4" style="left:81.5%;top:51.5%;width:15.5%;height:28%"></div>
+ <img class="ring" id="r0" src="assets/rings/ring-0.png" alt="" style="left:0.3%;top:59.66%;width:13.99%;height:37.7%"><img class="ring" id="r1" src="assets/rings/ring-1.png" alt="" style="left:17.63%;top:11.9%;width:24.55%;height:56.22%"><img class="ring" id="r2" src="assets/rings/ring-2.png" alt="" style="left:58.56%;top:14.42%;width:20.24%;height:51.98%"><img class="ring" id="r3" src="assets/rings/ring-3.png" alt="" style="left:58.26%;top:62.7%;width:25.15%;height:33.73%"><img class="ring" id="r4" src="assets/rings/ring-4.png" alt="" style="left:78.12%;top:50.0%;width:19.35%;height:31.88%">
+ <b class="bd z" id="q0" style="left:10.5%;top:60%"></b>
+ <img class="ring" id="r5" src="assets/rings/ring-5.png" alt="" style="left:0.0%;top:59.66%;width:16.67%;height:40.34%">
+ 
+ <div id="sc"><img src="assets/counter.webp" alt=""><span id="sn">0 / 10</span></div>
+ <div id="tm"><img src="assets/timebar.webp" alt=""><img id="tf" src="assets/timebar-fill.webp" alt=""></div>
+ <div id="end" onclick="location.reload()"><div><span id="et">Sunrise!</span><br><span id="es"></span><br><span id="en"></span><small>Tap to return to the menu</small></div></div>
+ <div id="menu"><div id="lv1"></div></div>
+ <div id="elf"><div id="eb"><img src="assets/elf.png" alt=""></div></div>
 </div>
-
-<script src="plan-data.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+<script src="game.js"></script></body></html>
