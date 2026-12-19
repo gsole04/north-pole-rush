@@ -6,11 +6,13 @@ A small Christmas workshop game in the style of *Dinner Dash*. Letters keep arri
 
 ## How to play
 
+The level starts with a short **tutorial**: a welcome banner, then the first present is made step by step with a banner explaining each station, and it ends by showing the night bar and the presents counter. It can be skipped, and set to appear only the first time with `TUTONCE=true` in `game.js`.
+
 - Glowing stations are the ones that have work to do. You choose the order; the elf does one job at a time and ignores taps until he finishes.
 - Tap the **sledge** to load a finished gift (it holds up to 4). Tap the **reindeer** to send it off. It can leave partly loaded, but never empty. It comes back through the door after a while.
-- Deliver at least **10 presents** before the night-to-sunrise bar fills (3 minutes). You can deliver more for extra stars.
+- Deliver at least **12 presents** before the night-to-sunrise bar fills (3 minutes). You can deliver more for extra stars.
 - If the mailbox overflows, you lose the level. The mailbox changes to the overflowing one at 8 letters; a letter arriving with 9 already waiting makes it spill.
-- Stars at sunrise: **1★** 10+ presents, **2★** 14+, **3★** 18+. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
+- Letters arrive on a fixed schedule: **20 in total** (the first at the start, the last at ~100 s). That is also the maximum number of presents you can send, so **3★ means delivering every single letter**. Stars at sunrise: **1★** 12+ presents, **2★** 16+, **3★** all 20. The counter on the time bar always shows the next star target (12 → 16 → 20) and three small stars light up as you reach each one. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
 
 ## Run locally
 
@@ -51,11 +53,13 @@ Constants at the top of `game.js`:
 | Constant | Meaning |
 |---|---|
 | `DUR` | night length in ms (180000 = 3 min) |
-| `GOAL` | presents needed to win (10) |
-| `STARS` | present counts for 1, 2 and 3 stars |
+| `GOAL` | presents needed for the first star / to win (12) |
+| `LETTERS` | arrival time (s) of every letter; its length is the maximum possible presents |
+| `STARS` | present counts for 1, 2 and 3 stars (3★ = all letters) |
+| `TUT`, `TUTONCE` | show the tutorial; show it only the first time |
 | `AWAY` | ms the sledge stays away after departing |
 | `H`, `R` | on-screen height of each toy (% of the scene) |
 
-The letter pace is in `spawn()` (starts every 10 s, speeds up with each delivery down to 5.5 s). The mailbox capacity (9) is in the same function.
+The letter schedule is the `LETTERS` array (arrival time in seconds, accelerating from 8 s to 4 s apart); `STARS[2]` is set to `LETTERS.length`, so the 3-star target always equals the total letters. The mailbox capacity (9) is in `letter()`.
 
 All positions (stations, belts, elf spots) are percentages of a 1344×756 scene, so everything scales with the screen.
