@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Pla de neteja — aquesta setmana</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1 id="pageTitle">Pla de neteja</h1>
+  <div class="sub" id="subtitle">Tria un dia i et diu la tasca rotativa d'aquella setmana</div>
+
+  <div class="controls">
+    <div class="datebar">
+      <label for="datepick" id="dayLabel">Dia</label>
+      <input type="date" id="datepick">
+    </div>
+    <div class="langbar">
+      <label for="langpick" id="langLabel">Idioma</label>
+      <select id="langpick">
+        <option value="ca">Català</option>
+        <option value="es">Castellà</option>
+        <option value="pt">Português</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tag" id="weekTag"></div>
+
+  <div class="card">
+    <h3 id="fixedHeader">Cada setmana, sempre</h3>
+    <ul class="fixed" id="fixedList"></ul>
+  </div>
+
+  <details id="fullPlanDetails">
+    <summary id="fullPlanToggle">Veure el pla complet</summary>
+    <div class="card" style="margin-top:12px;">
+      <h3 id="fixedFullHeader">Tasques fixes (cada setmana)</h3>
+      <ul class="fixed" id="fixedFullList"></ul>
+    </div>
+    <div class="card">
+      <h3 id="rotativaFullHeader">Franja rotativa (cicle de 4 setmanes)</h3>
+      <ul class="fixed" id="rotativaFullList"></ul>
+    </div>
+    <div class="card">
+      <h3 id="cicleFullHeader">Cicle trimestral / semestral (6 mesos)</h3>
+      <table id="cicleFullTable"></table>
+    </div>
+  </details>
+
+  <footer id="footer"></footer>
+</div>
+
+<script src="plan-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
