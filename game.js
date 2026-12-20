@@ -1,18 +1,60 @@
-const S={
- "b0": "assets/toys/ball.png",
- "b2": "assets/toys/ball-wrapped.png",
- "n0": "assets/toys/nutcracker.png",
- "n2": "assets/toys/nutcracker-wrapped.png",
- "k0": "assets/toys/teddy.png",
- "k2": "assets/toys/teddy-wrapped.png",
- "mail": "assets/mailbox.png",
- "mail2": "assets/mailbox-full.png"
-},TM={"fx0": 0.06804281345565749, "fx1": 0.9533639143730887},MB={"sp": [[1.6, 62, 11.38, 33], [0.93, 62.04, 14.47, 36.3]], "hs": [[1.6, 62, 12, 33], [0.93, 62, 13.8, 36.34]]};
-const H={b:10,n:17,k:13},R={"b0": 0.89, "b2": 1.0, "k0": 0.997, "k2": 1.0, "n0": 1.0, "n2": 0.97},ST=[[17.5,94,-1],[43,80,-1],[56.5,72,1],[56,90,1],[56,90,1]],B1=[[34.5,56],[38,63]],B2=[[65.5,56],[62,62]],DUR=180000,GOAL=12,LETTERS=[0, 5, 13.0, 20.6, 27.8, 34.6, 41.0, 47.0, 52.6, 57.8, 62.6, 67.0, 71.0, 75.0, 79.0, 83.0, 87.0, 91.0, 95.0, 99.0],STARS=[GOAL,16,LETTERS.length],AWAY=8000,OUT='translate(41.7%,-35.7%) scale(.7)';
+/* North Pole Factory Rush - game logic.
+   All positions are percentages of the 1344x756 scene unless noted. */
+const S={b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png'};
+const TM={fx0:0.06804281345565749,fx1:0.9533639143730887};   // where the night bar track starts/ends inside its image
+const H={b:10,n:17,k:13},R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97};   // toy heights (% of scene) and per-sprite scale
+const DUR=180000,GOAL=12,AWAY=8000,TUT=true,TUTONCE=false;
+const LETTERS=[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0];   // arrival time (s) of every letter
+const STARS=[GOAL,16,LETTERS.length];
+/* One entry per level. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
+   belts = [start,end] of each machine's conveyor. hs = tap areas. rings = outline glows (mailbox, toy, wrap, sledge, reindeer, full mailbox). */
+const LEVELS={
+ 1:{scene:'assets/scene.jpg',key:'nadalL1',tutorial:true,elfH:21,toyScale:1,
+  st:[[17.5,94,-1],[43,80,-1],[56.5,72,1],[56,90,1],[56,90,1]],
+  belts:[[[34.5,56],[38,63]],[[65.5,56],[62,62]]],
+  hs:[[1.6,62,12,33],[19.7,13,20.8,52],[59.9,16,17.2,48],[59.5,65.5,22,28],[81.5,51.5,15.5,28]],
+  rings:[["assets/rings/ring-0.png", [0.3, 59.66, 13.99, 37.7]],
+   ["assets/rings/ring-1.png", [17.63, 11.9, 24.55, 56.22]],
+   ["assets/rings/ring-2.png", [58.56, 14.42, 20.24, 51.98]],
+   ["assets/rings/ring-3.png", [58.26, 62.7, 25.15, 33.73]],
+   ["assets/rings/ring-4.png", [78.12, 50.0, 19.35, 31.88]],
+   ["assets/rings/ring-5.png", [0.0, 59.66, 16.67, 40.34]]],
+  sledge:{src:'assets/sledge.webp',pos:[59.301,51.72,37.277,44.312],out:'translate(41.7%,-35.7%) scale(.7)'},
+  q3:[66.8,78.5],q0:[10.5,60],card:[3,50],
+  mail:[{src:'assets/mailbox.png',sp:[1.6,62,11.38,33],hs:[1.6,62,12,33]},{src:'assets/mailbox-full.png',sp:[0.93,62.04,14.47,36.3],hs:[0.93,62,13.8,36.34]}],
+  menuStars:[[93.15,61.2],[95,61.2],[96.8,61.2]]},
+ 2:{scene:'assets/level2/scene.jpg',key:'nadalL2',tutorial:false,elfH:18,toyScale:0.8,
+  st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1]],
+  belts:[[[59.0,48.5],[64.3,54.5]],[[40.5,83.3],[45.8,90.6]]],
+  hs:[[91,59.5,7.2,22.8],[51.2,19.8,14.3,35.7],[30.1,47.6,16.4,47.9],[63.3,69.4,17,26.1],[78.9,52.2,12.1,29.5]],
+  rings:[["assets/level2/ring-0.png", [89.51, 56.75, 10.49, 28.31]],
+   ["assets/level2/ring-1.png", [50.0, 19.97, 15.33, 36.51]],
+   ["assets/level2/ring-2.png", [28.72, 45.37, 18.6, 50.13]],
+   ["assets/level2/ring-3.png", [61.98, 68.25, 19.72, 29.23]],
+   ["assets/level2/ring-4.png", [73.29, 50.53, 19.57, 33.33]],
+   ["assets/level2/ring-5.png", [89.21, 56.75, 10.79, 30.03]]],
+  sledge:null,dim:{s:'851,559 867,553 887,552 935,559 962,567 964,542 974,534 992,535 1021,543 1047,555 1062,559 1066,575 1063,596 1077,599 1080,616 1077,635 1055,655 1021,677 998,696 984,714 972,719 951,718 940,712 935,702 939,692 950,689 940,685 918,673 892,680 867,681 853,675 850,662 852,654 864,651 878,646 885,639 872,622 864,605 860,586 855,579 850,567',r:'1034,427 1095,430 1098,438 1114,418 1125,401 1137,398 1148,414 1158,404 1171,401 1175,412 1182,405 1188,407 1200,415 1208,410 1222,411 1230,418 1230,457 1225,475 1225,510 1217,524 1211,545 1204,552 1197,552 1182,558 1171,564 1154,568 1142,587 1134,598 1122,600 1114,595 1101,615 1085,617 1071,595 1061,590 1058,572 1048,561 1031,562 1017,558 1004,544 1002,518 1011,507 1025,504 1034,484 1031,455'},   // no sliding sprite yet: the sledge dims while it is away
+  q3:[69.5,83],q0:[88.2,57],card:[91.5,47],
+  mail:[{src:null,sp:null,hs:[91,59.5,7.2,22.8]},{src:'assets/level2/pile.png',sp:[90.4, 74.74, 8.78, 9.92],hs:[91,59.5,8,25.2]}],
+  menuStars:[[66.4,83.4],[68.2,83.4],[69.9,83.4]]}
+};
 const $=id=>document.getElementById(id),st=$('stage'),elf=$('elf'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=()=>'bnk'[Math.random()*3|0];
 const G={mail:[rnd()],toyQ:[],wrapQ:[],ready:[],load:[],away:false,done:0};
-let ex=ST[0][0],ey=ST[0][1],busy=false,over=false,ovm=null,T0=0,tut=-1;
-function mk(src,x,y,h){const i=new Image();i.src=src;i.className='it';i.style.height=h+'%';i.style.left=x+'%';i.style.top=y+'%';st.append(i);return i}
+let L,lvl,ST,ex,ey,busy=false,over=false,ovm=null,T0=0,tut=-1;
+
+/* ---------- level setup ---------- */
+function place(el,g){el.style.left=g[0]+'%';el.style.top=g[1]+'%';if(g.length>2){el.style.width=g[2]+'%';el.style.height=g[3]+'%'}}
+function applyLevel(n){L=LEVELS[n];lvl=n;ST=L.st;ex=ST[0][0];ey=ST[0][1];ovm=null;
+ st.style.backgroundImage='url('+L.scene+')';
+ for(let i=0;i<5;i++)place($('h'+i),L.hs[i]);
+ for(let i=0;i<6;i++){const r=$('r'+i);r.src=L.rings[i][0];place(r,L.rings[i][1])}
+ const si=$('slimg');if(L.sledge){si.style.display='';si.src=L.sledge.src;place(si,L.sledge.pos)}else si.style.display='none';
+ if(L.dim){$('dimS').setAttribute('points',L.dim.s);$('dimR').setAttribute('points',L.dim.r)}
+ place($('q3'),L.q3);place($('q0'),L.q0);place($('card'),L.card);
+ elf.style.height=L.elfH+'%';elf.style.left=ex+'%';elf.style.top=ey+'%'}
+
+/* ---------- helpers ---------- */
+function mk(src,x,y,h){const i=new Image();i.src=src;i.className='it';i.style.height=h*L.toyScale+'%';i.style.left=x+'%';i.style.top=y+'%';st.append(i);return i}
 function fade(i){i.style.opacity=0;setTimeout(()=>i.remove(),600)}
 async function flow(src,a,b,h){const x=mk(src,a[0],a[1],h);x.style.animation='none';x.style.opacity=0;x.style.transform='translate(-50%,-50%) scale(.4)';void x.offsetWidth;
  x.style.transition='left 1.1s linear,top 1.1s linear,transform .7s,opacity .3s';x.style.opacity=1;x.style.transform='translate(-50%,-50%) scale(1)';x.style.left=b[0]+'%';x.style.top=b[1]+'%';
@@ -23,37 +65,39 @@ function finish(win,why){if(over)return;over=true;show();const n=G.done,s=win?(n
  $('et').textContent=win?'Merry Christmas!':why==='spill'?'The mailbox overflowed!':'Sunrise!';
  $('es').innerHTML=win?[1,2,3].map(i=>'<span style="color:'+(i<=s?'#ffd54a':'rgba(255,255,255,.28)')+'">\u2605</span>').join(''):'';
  $('en').textContent=win?n+' presents delivered':n+' of '+GOAL+' delivered';$('end').classList.add('on');
- if(s){try{if(s>(+localStorage.getItem('nadalL1')||0))localStorage.setItem('nadalL1',s)}catch(e){}}}
-function menuStars(){let n=0;try{n=+localStorage.getItem('nadalL1')||0}catch(e){}
- [93.15,95,96.8].forEach((x,i)=>{if(i<n)$('menu').insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" style="position:absolute;left:'+x+'%;top:61.2%;width:1.55%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none"><path d="M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.4L12 17.8 5.5 21.6l1.6-7.4-5.6-5 7.4-.8z" fill="#ffcf3d" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/></svg>')})}
-function setMail(o){if(o===ovm)return;ovm=o;const m=$('mail'),g=MB.sp[+o],h=MB.hs[+o],hs=$('h0');
- m.src=o?S.mail2:S.mail;m.style.left=g[0]+'%';m.style.top=g[1]+'%';m.style.width=g[2]+'%';m.style.height=g[3]+'%';
- hs.style.left=h[0]+'%';hs.style.top=h[1]+'%';hs.style.width=h[2]+'%';hs.style.height=h[3]+'%'}
+ if(s){try{if(s>(+localStorage.getItem(L.key)||0))localStorage.setItem(L.key,s)}catch(e){}}}
+function menuStars(){for(const n in LEVELS){let k=0;try{k=+localStorage.getItem(LEVELS[n].key)||0}catch(e){}
+ LEVELS[n].menuStars.forEach((p,i)=>{if(i<k)$('menu').insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" style="position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:1.55%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none"><path d="M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.4L12 17.8 5.5 21.6l1.6-7.4-5.6-5 7.4-.8z" fill="#ffcf3d" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/></svg>')})}}
+function setMail(o){if(o===ovm)return;ovm=o;const m=$('mail'),v=L.mail[+o],hs=$('h0');
+ if(v.sp){m.style.display='';m.src=v.src;place(m,v.sp)}else m.style.display='none';place(hs,v.hs)}
 function show(){
  const full=!G.away&&G.load.length>0,ok=!over,ov=G.mail.length>=8,
- on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tut));
+ on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tut-1));
  setMail(ov);$('r0').classList.toggle('on',on[0]&&!ov);$('r5').classList.toggle('on',on[0]&&ov);
- [1,2,3].forEach(i=>$('r'+i).classList.toggle('on',on[i]));$('r4').classList.toggle('on',full&&ok&&(tut<0||tut===4));
+ [1,2,3].forEach(i=>$('r'+i).classList.toggle('on',on[i]));$('r4').classList.toggle('on',full&&ok&&(tut<0||tut===5));
  const q=$('q0');q.textContent=G.mail.length;q.classList.toggle('z',!G.mail.length);
  $('q3').textContent=G.load.filter(x=>x.shown).length+'/4'}
+
+/* ---------- elf and actions ---------- */
 async function go(i){const [x,y,f]=ST[i],dx=x-ex,dist=Math.hypot(dx,(y-ey)*.56),ms=dist<1?0:350+dist*22;
  if(ms){elf.classList.toggle('f',dx<0);elf.style.transitionDuration=ms+'ms';elf.classList.add('walk');elf.style.left=x+'%';elf.style.top=y+'%';ex=x;ey=y;await sleep(ms);elf.classList.remove('walk')}
  elf.classList.toggle('f',f<0)}
-async function leave(){const s=$('sl');
- G.done+=G.load.length;cnt();
- s.style.transition='transform 2.6s cubic-bezier(.5,0,.85,.55),opacity .9s 1.7s';s.style.transform=OUT;s.style.opacity=0;await sleep(2700);
- G.load=[];show();await sleep(AWAY);
- s.style.transition='transform 2.6s cubic-bezier(.15,.45,.5,1),opacity .9s';s.style.transform='none';s.style.opacity=1;await sleep(2700);
+async function leave(){G.done+=G.load.length;cnt();
+ if(L.sledge){const s=$('sl');   // slide out through the door, wait, come back the same way
+  s.style.transition='transform 2.6s cubic-bezier(.5,0,.85,.55),opacity .9s 1.7s';s.style.transform=L.sledge.out;s.style.opacity=0;await sleep(2700);
+  G.load=[];show();await sleep(AWAY);
+  s.style.transition='transform 2.6s cubic-bezier(.15,.45,.5,1),opacity .9s';s.style.transform='none';s.style.opacity=1;await sleep(2700)}
+ else{const d=$('dim');d.style.opacity=1;await sleep(2700);G.load=[];show();await sleep(AWAY+2000);d.style.opacity=0;await sleep(700)}
  G.away=false;show()}
 async function act(a){busy=true;show();const i=a.i,t=a.t;
  try{await go(i);elf.classList.add('hop');
  if(i===0){const c=$('card');c.innerHTML='<img src="'+S[t+'0']+'" alt="">';c.className='show';await sleep(950);c.className='';G.toyQ.push(t)}
- if(i===1){await flow(S[t+'0'],B1[0],B1[1],H[t]*R[t+'0']);G.wrapQ.push(t)}
- if(i===2){await flow(S[t+'2'],B2[0],B2[1],H[t]*R[t+'2']);G.ready.push(t)}
+ if(i===1){await flow(S[t+'0'],L.belts[0][0],L.belts[0][1],H[t]*R[t+'0']);G.wrapQ.push(t)}
+ if(i===2){await flow(S[t+'2'],L.belts[1][0],L.belts[1][1],H[t]*R[t+'2']);G.ready.push(t)}
  if(i===4){leave();await sleep(300)}
  else if(i===3){G.load[a.s].shown=true;const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump');await sleep(350)}
- }finally{elf.classList.remove('hop');busy=false;if(tut>=0&&tut<=4&&a.i===tut){tut++;tutShow()}else show()}}
-function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tut)return;let a=null;
+ }finally{elf.classList.remove('hop');busy=false;if(tut>=1&&tut<=5&&a.i===tut-1){tut++;tutShow()}else show()}}
+function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tut-1)return;let a=null;
  if(i===0&&G.mail.length)a={i,t:G.mail.shift()};
  else if(i===1&&G.toyQ.length)a={i,t:G.toyQ.shift()};
  else if(i===2&&G.wrapQ.length)a={i,t:G.wrapQ.shift()};
@@ -62,24 +106,33 @@ function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tut)return;
  if(!a){h.classList.remove('no');void h.offsetWidth;h.classList.add('no');return}
  act(a)}
 for(let i=0;i<5;i++)$('h'+i).onclick=()=>tap(i);
+
+/* ---------- letters, clock ---------- */
 function letter(){if(over)return;if(G.mail.length<9){G.mail.push(rnd());show()}else finish(false,'spill')}
 function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
  if(p>=1)finish(G.done>=GOAL)}
-elf.style.left=ex+'%';elf.style.top=ey+'%';show();const TUT=true,TUTONCE=false,TS=[
- ['Mailbox','Letters arrive here. Tap the mailbox so the elf collects one and reads which toy is wanted.'],
- ['Toy machine','Tap it to make the toy from the letter. It rolls out on the belt.'],
- ['Wrapping machine','Tap it to wrap the toy into a finished gift.'],
- ['Sledge','Tap the sledge to load the gift. It holds up to 4 presents.'],
- ['Reindeer','Tap the reindeer to send the sledge off. It can leave half-loaded, but never empty.'],
- ['Night bar','This bar is the night. When it fills up it is sunrise and the level ends.'],
- ['Presents','Deliver 12 for the first star, 16 for the second and all 20 for the third. Letters start arriving now!']];
+
+/* ---------- tutorial (level 1) ---------- */
+const TS=[
+ ['Welcome to Santa\u2019s Workshop!','Ho ho ho! The letters are piling up and Christmas won\u2019t wait. Let\u2019s make our very first present together!'],
+ ['Mailbox','Ho ho! A letter just arrived. Tap the Mailbox and the elf will fetch it to see which toy is wished for.'],
+ ['Toy Machine','Whirr, clank, pop! Tap the Toy Machine to make the toy from the letter.'],
+ ['Wrapping Machine','Time to make it sparkle! Tap the Wrapping Machine to dress the toy in paper and a bow.'],
+ ['Sledge','Tap the Sledge to tuck the gift in. There is room for up to 4 presents!'],
+ ['Reindeer','Tap the Reindeer and off they fly with every present on board. It doesn\u2019t need to be full!'],
+ ['Night Bar','This bar is the night. Watch it fill up: when the sun rises, the level is over!'],
+ ['Present Counter','Deliver at least '+GOAL+' presents to save Christmas, but the more the merrier. Extra presents earn extra stars! The letters start arriving now!']];
+const TB=['Let\u2019s go!','','','','','','Next','Let\u2019s play!'];
 function tutShow(){const [h,p]=TS[tut],b=$('tb');$('tut').style.display='block';$('tt').innerHTML='<b>'+h+'</b>'+p;
- b.style.display=tut>=5?'inline-block':'none';b.textContent=tut===5?'Next':'Let\u2019s go!';
- $('tm').classList.toggle('tp',tut===5);$('sc').classList.toggle('tp',tut===6);show()}
-$('tb').onclick=()=>{if(tut===5){tut=6;tutShow()}else begin()};$('ts').onclick=()=>begin();
+ b.style.display=(tut===0||tut>=6)?'inline-block':'none';b.textContent=TB[tut];
+ $('tm').classList.toggle('tp',tut===6);$('sc').classList.toggle('tp',tut===7);show()}
+$('tb').onclick=()=>{if(tut===0||tut===6){tut++;tutShow()}else begin()};$('ts').onclick=()=>begin();
 function begin(){tut=-1;$('tut').style.display='none';$('tm').classList.remove('tp');$('sc').classList.remove('tp');try{localStorage.setItem('nadalTut','1')}catch(e){}
  T0=performance.now();LETTERS.slice(1).forEach(s=>setTimeout(letter,s*1000));setInterval(tick,250);tick();show()}
-function startGame(){$('menu').classList.add('off');let seen=false;try{seen=!!localStorage.getItem('nadalTut')}catch(e){}
- if(TUT&&!(TUTONCE&&seen)){tut=0;tutShow()}else begin()}
-$('lv1').onclick=startGame;menuStars();
+function startGame(n){$('menu').classList.add('off');applyLevel(n);show();let seen=false;try{seen=!!localStorage.getItem('nadalTut')}catch(e){}
+ if(L.tutorial&&TUT&&!(TUTONCE&&seen)){tut=0;tutShow()}else begin()}
+
+/* ---------- boot: level 1 is shown behind the menu until a level is picked ---------- */
+applyLevel(1);show();
+$('lv1').onclick=()=>startGame(1);$('lv2').onclick=()=>startGame(2);menuStars();
