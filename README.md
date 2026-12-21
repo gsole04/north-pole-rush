@@ -14,10 +14,17 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 - If the mailbox overflows, you lose the level. The mailbox changes to the overflowing one at 8 letters; a letter arriving with 9 already waiting makes it spill.
 - Letters arrive on a fixed schedule: **24 in total on level 1** (20 on level 2) (the first at the start, the last at ~127 s). That is also the maximum number of presents you can send, so **3★ means delivering every single letter**. Stars at sunrise: **1★** 12+ presents, **2★** 16+, **3★** all 24 on level 1 (all 20 on level 2). The counter on the time bar always shows the next star target (12 → 16 → 24 on level 1) and three small stars light up as you reach each one. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
 
+## Assembler and Tier 2 toys (level 2)
+
+- **Tier 1** (ball, teddy bear, nutcracker) is unchanged: Toy Machine → Wrapping Machine → Sledge.
+- **Tier 2** (wooden train, jack-in-the-box) always takes the detour: Toy Machine → **Assembler** → Wrapping Machine → Sledge.
+- The Assembler is an *active* station. Tap it once to drop the toy in, then keep tapping to crank (`CRANK` = 6 taps) until the bar above the machine fills. If the elf walks off to another station the progress is kept but nothing advances until you come back and crank. When the bar fills the finished toy slides out of the chute, ready for the Wrapping Machine. Only one toy is assembled at a time; the others wait in line.
+- The level 2 tutorial makes one wooden train step by step (mailbox, toy machine, assembler, wrapper) and ends with a recap of the two routes.
+
 ## Levels
 
 - **Level 1** – the original workshop, with the tutorial.
-- **Level 2** – a new, larger workshop (stone hall, red carpet, door to the snow). It plays like level 1 with the same toys. It also contains an *assembler* machine, which is not used yet. The sledge does not slide out of the scene here yet: it dims while it is away (see below).
+- **Level 2** – a new, larger workshop (stone hall, red carpet, door to the snow). It adds the **Assembler** machine and two Tier 2 toys, the Wooden Train and the Jack-in-the-Box (see below), and has its own short tutorial. The sledge does not slide out of the scene here yet: it dims while it is away.
 
 Every level is one entry of the `LEVELS` object at the top of `game.js` (scene image, tap areas, outline glows, elf spots, conveyor belts, mailbox art…), so adding a level means adding an entry and its images under `assets/levelN/`.
 
@@ -51,7 +58,7 @@ assets/
   elf.png, mailbox*.png, counter.webp, timebar*.webp
   rings/          level 1 outline glows (ring-0 mailbox … ring-5 full mailbox)
   level2/         level 2 scene, its outline glows (ring-0 … ring-5) and the letter pile
-  toys/           the three toys and their wrapped versions
+  toys/           the five toys and their wrapped versions (train and jack-in-the-box are level 2 only)
 ```
 
 ## Tweaking the game
@@ -63,6 +70,8 @@ Constants at the top of `game.js`:
 | `DUR` | night length in ms (180000 = 3 min) |
 | `letters` (per level) | arrival time (s) of every letter; its length is the maximum possible presents |
 | `stars` (per level) | presents for 1, 2 and 3 stars (3★ = all letters); the first one is the number needed to win |
+| `CRANK` | taps the Assembler needs to finish one toy |
+| `types` (per level) | toys that can be wished for: `b` ball, `n` nutcracker, `k` teddy, `t` train, `j` jack-in-the-box |
 | `TUT`, `TUTONCE` | show the tutorial; show it only the first time |
 | `AWAY` | ms the sledge stays away after departing |
 | `H`, `R` | on-screen height of each toy (% of the scene) |

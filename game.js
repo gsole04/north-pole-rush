@@ -1,13 +1,13 @@
 /* North Pole Factory Rush - game logic.
    All positions are percentages of the 1344x756 scene unless noted. */
-const S={b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png'};
+const S={b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png',t0:'assets/toys/train.png',t2:'assets/toys/train-wrapped.png',j0:'assets/toys/jack.png',j2:'assets/toys/jack-wrapped.png'};
 const TM={fx0:0.06804281345565749,fx1:0.9533639143730887};   // where the night bar track starts/ends inside its image
-const H={b:10,n:17,k:13},R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97};   // toy heights (% of scene) and per-sprite scale
-const DUR=180000,AWAY=8000,TUT=true,TUTONCE=false;
+const H={b:10,n:17,k:13,t:8,j:15},R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97,t0:1,t2:1.45,j0:1,j2:0.75};   // toy heights (% of scene) and per-sprite scale
+const DUR=180000,AWAY=8000,TUT=true,TUTONCE=false,CRANK=6;   // CRANK = taps needed to finish one assembly
 /* One entry per level. letters = arrival time (s) of every letter (its length is the most presents you can send, i.e. the 3-star target); stars = presents for 1, 2, 3 stars. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
    belts = [start,end] of each machine's conveyor. hs = tap areas. rings = outline glows (mailbox, toy, wrap, sledge, reindeer, full mailbox). */
 const LEVELS={
- 1:{scene:'assets/scene.jpg',key:'nadalL1',letters:[0, 6, 15.0, 23.6, 31.7, 39.4, 46.6, 53.4, 59.7, 65.5, 70.9, 75.9, 80.4, 84.6, 88.8, 93.0, 97.2, 101.4, 105.6, 109.8, 114.0, 118.2, 122.4, 126.6],stars:[12,16,24],tutorial:true,elfH:21,toyScale:1,
+ 1:{scene:'assets/scene.jpg',key:'nadalL1',types:'bnk',letters:[0, 6, 15.0, 23.6, 31.7, 39.4, 46.6, 53.4, 59.7, 65.5, 70.9, 75.9, 80.4, 84.6, 88.8, 93.0, 97.2, 101.4, 105.6, 109.8, 114.0, 118.2, 122.4, 126.6],stars:[12,16,24],tutorial:true,elfH:21,toyScale:1,
   st:[[17.5,94,-1],[43,80,-1],[56.5,72,1],[56,90,1],[56,90,1]],
   belts:[[[34.5,56],[38,63]],[[65.5,56],[62,62]]],
   hs:[[1.6,62,12,33],[19.7,13,20.8,52],[59.9,16,17.2,48],[59.5,65.5,22,28],[81.5,51.5,15.5,28]],
@@ -21,8 +21,9 @@ const LEVELS={
   q3:[66.8,78.5],q0:[10.5,60],card:[3,50],
   mail:[{src:'assets/mailbox.png',sp:[1.6,62,11.38,33],hs:[1.6,62,12,33]},{src:'assets/mailbox-full.png',sp:[0.93,62.04,14.47,36.3],hs:[0.93,62,13.8,36.34]}],
   menuStars:[[93.15,61.2],[95,61.2],[96.8,61.2]]},
- 2:{scene:'assets/level2/scene.jpg',key:'nadalL2',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:false,elfH:18,toyScale:0.8,
-  st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1]],
+ 2:{scene:'assets/level2/scene.jpg',key:'nadalL2',types:'bnktj',first:'t',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
+  st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1],[18,86,1]],
+  asm:{hs:[7,31,21,48],belt:[[19.5,66.5],[25,75.5]],drop:[[17,40],[17,56]],bar:[9.5,27.5,14,2.4]},   // assembler: tap area, output chute belt, where the toy drops in, progress bar
   belts:[[[59.0,48.5],[64.3,54.5]],[[40.5,83.3],[45.8,90.6]]],
   hs:[[91,59.5,7.2,22.8],[51.2,19.8,14.3,35.7],[30.1,47.6,16.4,47.9],[63.3,69.4,17,26.1],[78.9,52.2,12.1,29.5]],
   rings:[["assets/level2/ring-0.png", [89.51, 56.75, 10.49, 28.31]],
@@ -37,7 +38,7 @@ const LEVELS={
   menuStars:[[66.4,83.4],[68.2,83.4],[69.9,83.4]]}
 };
 const $=id=>document.getElementById(id),st=$('stage'),elf=$('elf'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=()=>'bnk'[Math.random()*3|0];
-const G={mail:[rnd()],toyQ:[],wrapQ:[],ready:[],load:[],away:false,done:0};
+const G={mail:[rnd()],toyQ:[],wrapQ:[],asmQ:[],asm:null,ready:[],load:[],away:false,done:0};
 let L,lvl,ST,ex,ey,busy=false,over=false,ovm=null,T0=0,tut=-1;
 
 /* ---------- level setup ---------- */
@@ -45,6 +46,8 @@ function place(el,g){el.style.left=g[0]+'%';el.style.top=g[1]+'%';if(g.length>2)
 function applyLevel(n){L=LEVELS[n];lvl=n;ST=L.st;ex=ST[0][0];ey=ST[0][1];ovm=null;
  st.style.backgroundImage='url('+L.scene+')';
  for(let i=0;i<5;i++)place($('h'+i),L.hs[i]);
+ const h5=$('h5');if(L.asm){place(h5,L.asm.hs);h5.style.display='block';place($('ab'),L.asm.bar)}else h5.style.display='none';
+ $('tut').classList.toggle('r2',!!L.tutR);
  for(let i=0;i<6;i++){const r=$('r'+i);r.src=L.rings[i][0];place(r,L.rings[i][1])}
  const si=$('slimg');if(L.sledge){si.style.display='';si.src=L.sledge.src;place(si,L.sledge.pos)}else si.style.display='none';
  if(L.dim){$('dimS').setAttribute('points',L.dim.s);$('dimR').setAttribute('points',L.dim.r)}
@@ -70,11 +73,13 @@ function setMail(o){if(o===ovm)return;ovm=o;const m=$('mail'),v=L.mail[+o],hs=$(
  if(v.sp){m.style.display='';m.src=v.src;place(m,v.sp)}else m.style.display='none';place(hs,v.hs)}
 function show(){
  const full=!G.away&&G.load.length>0,ok=!over,ov=G.mail.length>=8,
- on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tut-1));
+ on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tutSt()));
  setMail(ov);$('r0').classList.toggle('on',on[0]&&!ov);$('r5').classList.toggle('on',on[0]&&ov);
- [1,2,3].forEach(i=>$('r'+i).classList.toggle('on',on[i]));$('r4').classList.toggle('on',full&&ok&&(tut<0||tut===5));
+ [1,2,3].forEach(i=>$('r'+i).classList.toggle('on',on[i]));$('r4').classList.toggle('on',full&&ok&&(tut<0||tutSt()===4));
  const q=$('q0');q.textContent=G.mail.length;q.classList.toggle('z',!G.mail.length);
- $('q3').textContent=G.load.filter(x=>x.shown).length+'/4'}
+ $('q3').textContent=G.load.filter(x=>x.shown).length+'/4';
+ if(L.asm){const w=!!G.asm;$('ab').style.display=w?'block':'none';if(w)$('abf').style.width=G.asm.p*100+'%';
+  $('h5').classList.toggle('gl',ok&&(w||G.asmQ.length>0)&&(tut<0||tutSt()===5))}}
 
 /* ---------- elf and actions ---------- */
 async function go(i){const [x,y,f]=ST[i],dx=x-ex,dist=Math.hypot(dx,(y-ey)*.56),ms=dist<1?0:350+dist*22;
@@ -90,46 +95,61 @@ async function leave(){G.done+=G.load.length;cnt();
 async function act(a){busy=true;show();const i=a.i,t=a.t;
  try{await go(i);elf.classList.add('hop');
  if(i===0){const c=$('card');c.innerHTML='<img src="'+S[t+'0']+'" alt="">';c.className='show';await sleep(950);c.className='';G.toyQ.push(t)}
- if(i===1){await flow(S[t+'0'],L.belts[0][0],L.belts[0][1],H[t]*R[t+'0']);G.wrapQ.push(t)}
+ if(i===1){await flow(S[t+'0'],L.belts[0][0],L.belts[0][1],H[t]*R[t+'0']);(L.asm&&'tj'.includes(t)?G.asmQ:G.wrapQ).push(t)}   // Tier 2 toys detour via the assembler
  if(i===2){await flow(S[t+'2'],L.belts[1][0],L.belts[1][1],H[t]*R[t+'2']);G.ready.push(t)}
+ if(i===5){const m=G.asm;   // assembler: first tap drops the toy in, every further tap cranks; progress is kept if the elf leaves
+  if(a.load)await flow(S[t+'0'],L.asm.drop[0],L.asm.drop[1],H[t]*R[t+'0']);
+  else{m.p=Math.min(1,m.p+1/CRANK);show();await sleep(260);
+   if(m.p>=1){G.asm=null;show();await flow(S[t+'0'],L.asm.belt[0],L.asm.belt[1],H[t]*R[t+'0']);G.wrapQ.push(t);a.fin=true}}}
  if(i===4){leave();await sleep(300)}
  else if(i===3){G.load[a.s].shown=true;const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump');await sleep(350)}
- }finally{elf.classList.remove('hop');busy=false;if(tut>=1&&tut<=5&&a.i===tut-1){tut++;tutShow()}else show()}}
-function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tut-1)return;let a=null;
+ }finally{elf.classList.remove('hop');busy=false;if(tut>=0&&a.i===tutSt()&&(a.i!==5||a.fin)){tut++;tutShow()}else show()}}
+function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tutSt())return;let a=null;
  if(i===0&&G.mail.length)a={i,t:G.mail.shift()};
  else if(i===1&&G.toyQ.length)a={i,t:G.toyQ.shift()};
  else if(i===2&&G.wrapQ.length)a={i,t:G.wrapQ.shift()};
  else if(i===3&&!G.away&&G.load.length<4&&G.ready.length){a={i,t:G.ready.shift(),s:G.load.length};G.load.push({shown:false})}
  else if(i===4&&!G.away&&G.load.length>0){G.away=true;a={i}}
+ else if(i===5&&L.asm&&(G.asm||G.asmQ.length)){const n=!G.asm;if(n)G.asm={t:G.asmQ.shift(),p:0};a={i,t:G.asm.t,load:n}}
  if(!a){h.classList.remove('no');void h.offsetWidth;h.classList.add('no');return}
  act(a)}
-for(let i=0;i<5;i++)$('h'+i).onclick=()=>tap(i);
+for(let i=0;i<6;i++)$('h'+i).onclick=()=>tap(i);
 
 /* ---------- letters, clock ---------- */
-function letter(){if(over)return;if(G.mail.length<9){G.mail.push(rnd());show()}else finish(false,'spill')}
+function letter(){if(over)return;if(G.mail.length<9){G.mail.push(L.types[Math.random()*L.types.length|0]);show()}else finish(false,'spill')}
 function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
  if(p>=1)finish(G.done>=L.stars[0])}
 
-/* ---------- tutorial (level 1) ---------- */
-const TS=[
- ['Welcome to Santa\u2019s Workshop!','Ho ho ho! The letters are piling up and Christmas won\u2019t wait. Let\u2019s make our very first present together!'],
- ['Mailbox','Ho ho! A letter just arrived. Tap the Mailbox and the elf will fetch it to see which toy is wished for.'],
- ['Toy Machine','Whirr, clank, pop! Tap the Toy Machine to make the toy from the letter.'],
- ['Wrapping Machine','Time to make it sparkle! Tap the Wrapping Machine to dress the toy in paper and a bow.'],
- ['Sledge','Tap the Sledge to tuck the gift in. There is room for up to 4 presents!'],
- ['Reindeer','Tap the Reindeer and off they fly with every present on board. It doesn\u2019t need to be full!'],
- ['Night Bar','This bar is the night. Watch it fill up: when the sun rises, the level is over!'],
- ['Present Counter','Deliver at least %GOAL% presents to save Christmas, but the more the merrier. Extra presents earn extra stars! The letters start arriving now!']];
-const TB=['Let\u2019s go!','','','','','','Next','Let\u2019s play!'];
-function tutShow(){const [h,p]=TS[tut],b=$('tb');$('tut').style.display='block';$('tt').innerHTML='<b>'+h+'</b>'+p.replace('%GOAL%',L.stars[0]);
- b.style.display=(tut===0||tut>=6)?'inline-block':'none';b.textContent=TB[tut];
- $('tm').classList.toggle('tp',tut===6);$('sc').classList.toggle('tp',tut===7);show()}
-$('tb').onclick=()=>{if(tut===0||tut===6){tut++;tutShow()}else begin()};$('ts').onclick=()=>begin();
-function begin(){tut=-1;$('tut').style.display='none';$('tm').classList.remove('tp');$('sc').classList.remove('tp');try{localStorage.setItem('nadalTut','1')}catch(e){}
+/* ---------- tutorials ----------
+   step = [title, text, station to tap (0 mailbox, 1 toy machine, 2 wrapper, 3 sledge, 4 reindeer, 5 assembler; -1 = just a button), button label, element to pulse] */
+const TS1=[
+ ['Welcome to Santa\u2019s Workshop!','Ho ho ho! The letters are piling up and Christmas won\u2019t wait. Let\u2019s make our very first present together!',-1,'Let\u2019s go!'],
+ ['Mailbox','Ho ho! A letter just arrived. Tap the Mailbox and the elf will fetch it to see which toy is wished for.',0,''],
+ ['Toy Machine','Whirr, clank, pop! Tap the Toy Machine to make the toy from the letter.',1,''],
+ ['Wrapping Machine','Time to make it sparkle! Tap the Wrapping Machine to dress the toy in paper and a bow.',2,''],
+ ['Sledge','Tap the Sledge to tuck the gift in. There is room for up to 4 presents!',3,''],
+ ['Reindeer','Tap the Reindeer and off they fly with every present on board. It doesn\u2019t need to be full!',4,''],
+ ['Night Bar','This bar is the night. Watch it fill up: when the sun rises, the level is over!',-1,'Next','tm'],
+ ['Present Counter','Deliver at least %GOAL% presents to save Christmas, but the more the merrier. Extra presents earn extra stars! The letters start arriving now!',-1,'Let\u2019s play!','sc']];
+const TS2=[
+ ['Welcome to the Big Workshop!','Ho ho! Two new toys are on the wish lists: Wooden Trains and Jack-in-the-Boxes. They need a brand new machine, so let\u2019s build one together!',-1,'Let\u2019s go!'],
+ ['Mailbox','A letter just arrived and it wishes for a Wooden Train! Tap the Mailbox to fetch it.',0,''],
+ ['Toy Machine','Tap the Toy Machine to dispense the train. Trains and Jack-in-the-Boxes are Tier 2 toys: they can\u2019t be wrapped yet, they must visit the Assembler first!',1,''],
+ ['Assembler','This machine needs YOU! Tap it to drop the toy in, then keep tapping to crank until the bar fills. Walk away and it pauses!',5,''],
+ ['Wrapping Machine','Ta-da, it\u2019s built! The finished toy slides out of the chute. Now tap the Wrapping Machine to wrap it.',2,''],
+ ['Two Routes','Balls, Teddy Bears and Nutcrackers go Toy Machine \u2192 Wrapping Machine \u2192 Sledge. Trains and Jack-in-the-Boxes take the Assembler detour before wrapping. Deliver at least %GOAL% presents!',-1,'Let\u2019s play!']];
+LEVELS[1].tutSteps=TS1;LEVELS[2].tutSteps=TS2;
+const tutSt=()=>tut<0?-1:L.tutSteps[tut][2];
+function tutShow(){const [h,p,s,btn,pl]=L.tutSteps[tut],b=$('tb');$('tut').style.display='block';$('tt').innerHTML='<b>'+h+'</b>'+p.replace('%GOAL%',L.stars[0]);
+ b.style.display=btn?'inline-block':'none';b.textContent=btn;
+ $('tm').classList.toggle('tp',pl==='tm');$('sc').classList.toggle('tp',pl==='sc');show()}
+$('tb').onclick=()=>{if(tut<L.tutSteps.length-1){tut++;tutShow()}else begin()};$('ts').onclick=()=>begin();
+function begin(){tut=-1;$('tut').style.display='none';$('tm').classList.remove('tp');$('sc').classList.remove('tp');try{localStorage.setItem('nadalTut'+lvl,'1')}catch(e){}
  T0=performance.now();L.letters.slice(1).forEach(s=>setTimeout(letter,s*1000));setInterval(tick,250);tick();show()}
-function startGame(n){$('menu').classList.add('off');applyLevel(n);show();let seen=false;try{seen=!!localStorage.getItem('nadalTut')}catch(e){}
- if(L.tutorial&&TUT&&!(TUTONCE&&seen)){tut=0;tutShow()}else begin()}
+function startGame(n){$('menu').classList.add('off');applyLevel(n);let seen=false;try{seen=!!localStorage.getItem('nadalTut'+n)}catch(e){}
+ const tu=L.tutorial&&TUT&&!(TUTONCE&&seen);G.mail=[tu&&L.first?L.first:L.types[Math.random()*L.types.length|0]];show();   // the level 2 tutorial starts with a wooden train letter
+ if(tu){tut=0;tutShow()}else begin()}
 
 /* ---------- boot: level 1 is shown behind the menu until a level is picked ---------- */
 applyLevel(1);show();
