@@ -1,8 +1,15 @@
 /* North Pole Factory Rush - game logic.
    All positions are percentages of the 1344x756 scene unless noted. */
-const S={b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png',t0:'assets/toys/train.png',t2:'assets/toys/train-wrapped.png',j0:'assets/toys/jack.png',j2:'assets/toys/jack-wrapped.png'};
+const S={
+ b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',
+ n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',
+ k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png',
+ t0:'assets/toys/train-raw.png',t1:'assets/toys/train.png',t2:'assets/toys/train-wrapped.png',
+ j0:'assets/toys/jack-raw.png',j1:'assets/toys/jack.png',j2:'assets/toys/jack-wrapped.png'
+};
 const TM={fx0:0.06804281345565749,fx1:0.9533639143730887};   // where the night bar track starts/ends inside its image
-const H={b:10,n:17,k:13,t:8,j:15},R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97,t0:1,t2:1.45,j0:1,j2:0.75};   // toy heights (% of scene) and per-sprite scale
+const H={b:10,n:17,k:13,t:8,j:15};
+const R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97,t0:1.15,t1:1.0,t2:1.45,j0:1.1,j1:1.0,j2:0.75};   // toy heights (% of scene) and per-sprite scale
 const DUR=180000,AWAY=8000,TUT=true,TUTONCE=false,CRANK=6;   // CRANK = taps needed to finish one assembly
 /* One entry per level. letters = arrival time (s) of every letter (its length is the most presents you can send, i.e. the 3-star target); stars = presents for 1, 2, 3 stars. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
    belts = [start,end] of each machine's conveyor. hs = tap areas. rings = outline glows (mailbox, toy, wrap, sledge, reindeer, full mailbox). */
@@ -64,7 +71,7 @@ function cnt(){const s=$('sn'),d=G.done,tg=L.stars.find(x=>d<x)||L.stars[2];s.te
  [...$('cs').children].forEach((e,i)=>{if(d>=L.stars[i]&&!e.classList.contains('on'))e.classList.add('on','pop')})}
 function finish(win,why){if(over)return;over=true;show();const n=G.done,s=win?(n>=L.stars[2]?3:n>=L.stars[1]?2:1):0;
  $('et').textContent=win?'Merry Christmas!':why==='spill'?'The mailbox overflowed!':'Sunrise!';
- $('es').innerHTML=win?[1,2,3].map(i=>'<span style="color:'+(i<=s?'#ffd54a':'rgba(255,255,255,.28)')+'">\u2605</span>').join(''):'';
+ $('es').innerHTML=win?[1,2,3].map(i=>'<span style="color:'+(i<=s?'#ffd54a':'rgba(255,255,255,.28)')+'">★</span>').join(''):'';
  $('en').textContent=win?n+' presents delivered':n+' of '+L.stars[0]+' delivered';$('end').classList.add('on');
  if(s){try{if(s>(+localStorage.getItem(L.key)||0))localStorage.setItem(L.key,s)}catch(e){}}}
 function menuStars(){for(const n in LEVELS){let k=0;try{k=+localStorage.getItem(LEVELS[n].key)||0}catch(e){}
@@ -94,13 +101,13 @@ async function leave(){G.done+=G.load.length;cnt();
  G.away=false;show()}
 async function act(a){busy=true;show();const i=a.i,t=a.t;
  try{await go(i);elf.classList.add('hop');
- if(i===0){const c=$('card');c.innerHTML='<img src="'+S[t+'0']+'" alt="">';c.className='show';await sleep(950);c.className='';G.toyQ.push(t)}
- if(i===1){await flow(S[t+'0'],L.belts[0][0],L.belts[0][1],H[t]*R[t+'0']);(L.asm&&'tj'.includes(t)?G.asmQ:G.wrapQ).push(t)}   // Tier 2 toys detour via the assembler
+ if(i===0){const c=$('card'),wish=S[t+'1']||S[t+'0'];c.innerHTML='<img src="'+wish+'" alt="">';c.className='show';await sleep(950);c.className='';G.toyQ.push(t)}
+ if(i===1){await flow(S[t+'0'],L.belts[0][0],L.belts[0][1],H[t]*R[t+'0']);(L.asm&&'tj'.includes(t)?G.asmQ:G.wrapQ).push(t)}   // Tier 2 raw kits detour via the assembler
  if(i===2){await flow(S[t+'2'],L.belts[1][0],L.belts[1][1],H[t]*R[t+'2']);G.ready.push(t)}
- if(i===5){const m=G.asm;   // assembler: first tap drops the toy in, every further tap cranks; progress is kept if the elf leaves
+ if(i===5){const m=G.asm;   // assembler: first tap drops the raw kit in, every further tap cranks; progress is kept if the elf leaves
   if(a.load)await flow(S[t+'0'],L.asm.drop[0],L.asm.drop[1],H[t]*R[t+'0']);
   else{m.p=Math.min(1,m.p+1/CRANK);show();await sleep(260);
-   if(m.p>=1){G.asm=null;show();await flow(S[t+'0'],L.asm.belt[0],L.asm.belt[1],H[t]*R[t+'0']);G.wrapQ.push(t);a.fin=true}}}
+   if(m.p>=1){G.asm=null;show();await flow(S[t+'1']||S[t+'0'],L.asm.belt[0],L.asm.belt[1],H[t]*(R[t+'1']||R[t+'0']));G.wrapQ.push(t);a.fin=true}}}
  if(i===4){leave();await sleep(300)}
  else if(i===3){G.load[a.s].shown=true;const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump');await sleep(350)}
  }finally{elf.classList.remove('hop');busy=false;if(tut>=0&&a.i===tutSt()&&(a.i!==5||a.fin)){tut++;tutShow()}else show()}}
@@ -135,9 +142,9 @@ const TS1=[
 const TS2=[
  ['Welcome to the Big Workshop!','Ho ho! Two new toys are on the wish lists: Wooden Trains and Jack-in-the-Boxes. They need a brand new machine, so let\u2019s build one together!',-1,'Let\u2019s go!'],
  ['Mailbox','A letter just arrived and it wishes for a Wooden Train! Tap the Mailbox to fetch it.',0,''],
- ['Toy Machine','Tap the Toy Machine to dispense the train. Trains and Jack-in-the-Boxes are Tier 2 toys: they can\u2019t be wrapped yet, they must visit the Assembler first!',1,''],
- ['Assembler','This machine needs YOU! Tap it to drop the toy in, then keep tapping to crank until the bar fills. Walk away and it pauses!',5,''],
- ['Wrapping Machine','Ta-da, it\u2019s built! The finished toy slides out of the chute. Now tap the Wrapping Machine to wrap it.',2,''],
+ ['Toy Machine','Tap the Toy Machine to dispense the raw train kit. Trains and Jack-in-the-Boxes are Tier 2 toys: they must visit the Assembler before wrapping!',1,''],
+ ['Assembler','This machine needs YOU! Tap it to drop the raw kit in, then keep tapping to crank until the bar fills. Walk away and it pauses!',5,''],
+ ['Wrapping Machine','Ta-da, it\u2019s built! The assembled toy slides out of the chute. Now tap the Wrapping Machine to wrap it.',2,''],
  ['Two Routes','Balls, Teddy Bears and Nutcrackers go Toy Machine \u2192 Wrapping Machine \u2192 Sledge. Trains and Jack-in-the-Boxes take the Assembler detour before wrapping. Deliver at least %GOAL% presents!',-1,'Let\u2019s play!']];
 LEVELS[1].tutSteps=TS1;LEVELS[2].tutSteps=TS2;
 const tutSt=()=>tut<0?-1:L.tutSteps[tut][2];
