@@ -3,13 +3,11 @@
 const S={b0:'assets/toys/ball.png',b2:'assets/toys/ball-wrapped.png',n0:'assets/toys/nutcracker.png',n2:'assets/toys/nutcracker-wrapped.png',k0:'assets/toys/teddy.png',k2:'assets/toys/teddy-wrapped.png'};
 const TM={fx0:0.06804281345565749,fx1:0.9533639143730887};   // where the night bar track starts/ends inside its image
 const H={b:10,n:17,k:13},R={b0:0.89,b2:1.0,k0:0.997,k2:1.0,n0:1.0,n2:0.97};   // toy heights (% of scene) and per-sprite scale
-const DUR=180000,GOAL=12,AWAY=8000,TUT=true,TUTONCE=false;
-const LETTERS=[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0];   // arrival time (s) of every letter
-const STARS=[GOAL,16,LETTERS.length];
-/* One entry per level. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
+const DUR=180000,AWAY=8000,TUT=true,TUTONCE=false;
+/* One entry per level. letters = arrival time (s) of every letter (its length is the most presents you can send, i.e. the 3-star target); stars = presents for 1, 2, 3 stars. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
    belts = [start,end] of each machine's conveyor. hs = tap areas. rings = outline glows (mailbox, toy, wrap, sledge, reindeer, full mailbox). */
 const LEVELS={
- 1:{scene:'assets/scene.jpg',key:'nadalL1',tutorial:true,elfH:21,toyScale:1,
+ 1:{scene:'assets/scene.jpg',key:'nadalL1',letters:[0, 6, 15.0, 23.6, 31.7, 39.4, 46.6, 53.4, 59.7, 65.5, 70.9, 75.9, 80.4, 84.6, 88.8, 93.0, 97.2, 101.4, 105.6, 109.8, 114.0, 118.2, 122.4, 126.6],stars:[12,16,24],tutorial:true,elfH:21,toyScale:1,
   st:[[17.5,94,-1],[43,80,-1],[56.5,72,1],[56,90,1],[56,90,1]],
   belts:[[[34.5,56],[38,63]],[[65.5,56],[62,62]]],
   hs:[[1.6,62,12,33],[19.7,13,20.8,52],[59.9,16,17.2,48],[59.5,65.5,22,28],[81.5,51.5,15.5,28]],
@@ -23,7 +21,7 @@ const LEVELS={
   q3:[66.8,78.5],q0:[10.5,60],card:[3,50],
   mail:[{src:'assets/mailbox.png',sp:[1.6,62,11.38,33],hs:[1.6,62,12,33]},{src:'assets/mailbox-full.png',sp:[0.93,62.04,14.47,36.3],hs:[0.93,62,13.8,36.34]}],
   menuStars:[[93.15,61.2],[95,61.2],[96.8,61.2]]},
- 2:{scene:'assets/level2/scene.jpg',key:'nadalL2',tutorial:false,elfH:18,toyScale:0.8,
+ 2:{scene:'assets/level2/scene.jpg',key:'nadalL2',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:false,elfH:18,toyScale:0.8,
   st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1]],
   belts:[[[59.0,48.5],[64.3,54.5]],[[40.5,83.3],[45.8,90.6]]],
   hs:[[91,59.5,7.2,22.8],[51.2,19.8,14.3,35.7],[30.1,47.6,16.4,47.9],[63.3,69.4,17,26.1],[78.9,52.2,12.1,29.5]],
@@ -59,12 +57,12 @@ function fade(i){i.style.opacity=0;setTimeout(()=>i.remove(),600)}
 async function flow(src,a,b,h){const x=mk(src,a[0],a[1],h);x.style.animation='none';x.style.opacity=0;x.style.transform='translate(-50%,-50%) scale(.4)';void x.offsetWidth;
  x.style.transition='left 1.1s linear,top 1.1s linear,transform .7s,opacity .3s';x.style.opacity=1;x.style.transform='translate(-50%,-50%) scale(1)';x.style.left=b[0]+'%';x.style.top=b[1]+'%';
  await sleep(1150);fade(x)}
-function cnt(){const s=$('sn'),d=G.done,tg=STARS.find(x=>d<x)||STARS[2];s.textContent=d+' / '+tg;s.classList.toggle('ok',d>=STARS[0]);s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');
- [...$('cs').children].forEach((e,i)=>{if(d>=STARS[i]&&!e.classList.contains('on'))e.classList.add('on','pop')})}
-function finish(win,why){if(over)return;over=true;show();const n=G.done,s=win?(n>=STARS[2]?3:n>=STARS[1]?2:1):0;
+function cnt(){const s=$('sn'),d=G.done,tg=L.stars.find(x=>d<x)||L.stars[2];s.textContent=d+' / '+tg;s.classList.toggle('ok',d>=L.stars[0]);s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');
+ [...$('cs').children].forEach((e,i)=>{if(d>=L.stars[i]&&!e.classList.contains('on'))e.classList.add('on','pop')})}
+function finish(win,why){if(over)return;over=true;show();const n=G.done,s=win?(n>=L.stars[2]?3:n>=L.stars[1]?2:1):0;
  $('et').textContent=win?'Merry Christmas!':why==='spill'?'The mailbox overflowed!':'Sunrise!';
  $('es').innerHTML=win?[1,2,3].map(i=>'<span style="color:'+(i<=s?'#ffd54a':'rgba(255,255,255,.28)')+'">\u2605</span>').join(''):'';
- $('en').textContent=win?n+' presents delivered':n+' of '+GOAL+' delivered';$('end').classList.add('on');
+ $('en').textContent=win?n+' presents delivered':n+' of '+L.stars[0]+' delivered';$('end').classList.add('on');
  if(s){try{if(s>(+localStorage.getItem(L.key)||0))localStorage.setItem(L.key,s)}catch(e){}}}
 function menuStars(){for(const n in LEVELS){let k=0;try{k=+localStorage.getItem(LEVELS[n].key)||0}catch(e){}
  LEVELS[n].menuStars.forEach((p,i)=>{if(i<k)$('menu').insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" style="position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:1.55%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none"><path d="M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.4L12 17.8 5.5 21.6l1.6-7.4-5.6-5 7.4-.8z" fill="#ffcf3d" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/></svg>')})}}
@@ -111,7 +109,7 @@ for(let i=0;i<5;i++)$('h'+i).onclick=()=>tap(i);
 function letter(){if(over)return;if(G.mail.length<9){G.mail.push(rnd());show()}else finish(false,'spill')}
 function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
- if(p>=1)finish(G.done>=GOAL)}
+ if(p>=1)finish(G.done>=L.stars[0])}
 
 /* ---------- tutorial (level 1) ---------- */
 const TS=[
@@ -122,14 +120,14 @@ const TS=[
  ['Sledge','Tap the Sledge to tuck the gift in. There is room for up to 4 presents!'],
  ['Reindeer','Tap the Reindeer and off they fly with every present on board. It doesn\u2019t need to be full!'],
  ['Night Bar','This bar is the night. Watch it fill up: when the sun rises, the level is over!'],
- ['Present Counter','Deliver at least '+GOAL+' presents to save Christmas, but the more the merrier. Extra presents earn extra stars! The letters start arriving now!']];
+ ['Present Counter','Deliver at least %GOAL% presents to save Christmas, but the more the merrier. Extra presents earn extra stars! The letters start arriving now!']];
 const TB=['Let\u2019s go!','','','','','','Next','Let\u2019s play!'];
-function tutShow(){const [h,p]=TS[tut],b=$('tb');$('tut').style.display='block';$('tt').innerHTML='<b>'+h+'</b>'+p;
+function tutShow(){const [h,p]=TS[tut],b=$('tb');$('tut').style.display='block';$('tt').innerHTML='<b>'+h+'</b>'+p.replace('%GOAL%',L.stars[0]);
  b.style.display=(tut===0||tut>=6)?'inline-block':'none';b.textContent=TB[tut];
  $('tm').classList.toggle('tp',tut===6);$('sc').classList.toggle('tp',tut===7);show()}
 $('tb').onclick=()=>{if(tut===0||tut===6){tut++;tutShow()}else begin()};$('ts').onclick=()=>begin();
 function begin(){tut=-1;$('tut').style.display='none';$('tm').classList.remove('tp');$('sc').classList.remove('tp');try{localStorage.setItem('nadalTut','1')}catch(e){}
- T0=performance.now();LETTERS.slice(1).forEach(s=>setTimeout(letter,s*1000));setInterval(tick,250);tick();show()}
+ T0=performance.now();L.letters.slice(1).forEach(s=>setTimeout(letter,s*1000));setInterval(tick,250);tick();show()}
 function startGame(n){$('menu').classList.add('off');applyLevel(n);show();let seen=false;try{seen=!!localStorage.getItem('nadalTut')}catch(e){}
  if(L.tutorial&&TUT&&!(TUTONCE&&seen)){tut=0;tutShow()}else begin()}
 
