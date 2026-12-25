@@ -13,7 +13,7 @@ body{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 @keyframes bob{50%{transform:translateY(-5%)}}
 @keyframes hop{50%{transform:translateY(-9%)}}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.2)}to{transform:translate(-50%,-50%) scale(1)}}
-#mail{left:1.6%;top:62%;height:33%;z-index:3;pointer-events:none}
+#mail{left:1.6%;top:62%;height:33%;z-index:3;pointer-events:none}#mail2{z-index:3;pointer-events:none}
 #sl{inset:0;z-index:2;pointer-events:none;transform-origin:75% 75%}
 .it{transform:translate(-50%,-50%);transition:opacity .5s;z-index:6;pointer-events:none;animation:pop .4s}
 #elf{height:21%;transform:translate(-50%,-100%);z-index:9;pointer-events:none;transition:left .9s ease-in-out,top .9s ease-in-out}
@@ -37,6 +37,6 @@ body{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 #tf{clip-path:inset(0 100% 0 0)}
 #lv2{position:absolute;left:64%;top:64.2%;width:8.6%;height:18.5%;cursor:pointer;-webkit-tap-highlight-color:transparent}#lv2::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,rgba(255,220,110,.55),rgba(255,220,110,0) 72%);animation:lvg 2.2s ease-in-out infinite;pointer-events:none}
 #dim{inset:0;width:100%;height:100%;z-index:5;opacity:0;transition:opacity .6s;pointer-events:none}#dim polygon{fill:rgba(15,8,4,.55)}
-#h5{display:none}.hs.gl{animation:gl 1.4s ease-in-out infinite}@keyframes gl{0%,100%{box-shadow:0 0 6px 2px rgba(255,214,90,.2)}50%{box-shadow:0 0 22px 8px rgba(255,214,90,.7)}}
-#ab{display:none;z-index:7;background:rgba(40,24,12,.85);border:2px solid #7a5230;border-radius:999px;overflow:hidden;box-sizing:border-box;pointer-events:none}#abf{display:block;height:100%;width:0;background:#ffd54a;transition:width .2s}
+#h5{display:none}#ab{display:none;z-index:7;background:rgba(40,24,12,.85);border:2px solid #7a5230;border-radius:999px;overflow:hidden;box-sizing:border-box;pointer-events:none}#abf{display:block;height:100%;width:0;background:#ffd54a;transition:width .2s}
 #tut.r2{left:69%;top:17%;bottom:auto;width:28%}#card img{max-width:86%;object-fit:contain}
+#lv3{position:absolute;left:26.4%;top:59.5%;width:8.6%;height:19.8%;cursor:pointer;-webkit-tap-highlight-color:transparent}#lv3::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,rgba(255,220,110,.55),rgba(255,220,110,0) 72%);animation:lvg 2.2s ease-in-out infinite;pointer-events:none}

@@ -21,10 +21,17 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 - The Assembler is an *active* station. Tap it once to drop the toy in, then keep tapping to crank (`CRANK` = 6 taps) until the bar above the machine fills. If the elf walks off to another station the progress is kept but nothing advances until you come back and crank. When the bar fills the finished toy slides out of the chute, ready for the Wrapping Machine. Only one toy is assembled at a time; the others wait in line.
 - The level 2 tutorial makes one wooden train step by step (mailbox, toy machine, assembler, wrapper) and ends with a recap of the two routes.
 
+## Level 3: two mailboxes
+
+- Letters arrive at random in either of two mailboxes (the left one by the workbench and the one by the door). Each has its own letter counter, its own tap area and its own overflow: if either one gets 9 letters the night is lost.
+- Everything else works like level 2 (Assembler, Tier 2 toys, elf waypoints). The level 3 tutorial only introduces the two mailboxes.
+- The sledge and reindeer are a separate sprite (`assets/level3/sledge.webp`) that slides out through the door like in level 2; `assets/level3/scene.jpg` is the scene without them.
+- Config: `mb2` (second mailbox), `first`/`first2` (fixed first letters for the tutorial) in `LEVELS[3]`.
+
 ## Levels
 
 - **Level 1** – the original workshop, with the tutorial.
-- **Level 2** – a new, larger workshop (stone hall, red carpet, door to the snow). It adds the **Assembler** machine and two Tier 2 toys, the Wooden Train and the Jack-in-the-Box (see below), and has its own short tutorial. The sledge does not slide out of the scene here yet: it dims while it is away.
+- **Level 2** – a new, larger workshop (stone hall, red carpet, door to the snow). It adds the **Assembler** machine and two Tier 2 toys, the Wooden Train and the Jack-in-the-Box (see below), and has its own short tutorial. The sledge and reindeer are a separate sprite (`assets/level2/sledge.webp`, cut out of the original scene) that slides out through the door like in level 1; `assets/level2/scene-empty.jpg` is the scene without them. The elf follows waypoints (`nav` in the level config) so it walks around the machines instead of through them.
 
 Every level is one entry of the `LEVELS` object at the top of `game.js` (scene image, tap areas, outline glows, elf spots, conveyor belts, mailbox art…), so adding a level means adding an entry and its images under `assets/levelN/`.
 
