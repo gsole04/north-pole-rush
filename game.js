@@ -19,8 +19,7 @@ const LEVELS={
    ["assets/rings/ring-5.png", [0.0, 59.66, 16.67, 40.34]]],
   sledge:{src:'assets/sledge.webp',pos:[59.301,51.72,37.277,44.312],out:'translate(41.7%,-35.7%) scale(.7)'},
   q3:[66.8,78.5],q0:[10.5,60],card:[3,50],
-  mail:[{src:'assets/mailbox.png',sp:[1.6,62,11.38,33],hs:[1.6,62,12,33]},{src:'assets/mailbox-full.png',sp:[0.93,62.04,14.47,36.3],hs:[0.93,62,13.8,36.34]}],
-  menuStars:[[93.15,61.2],[95,61.2],[96.8,61.2]]},
+  mail:[{src:'assets/mailbox.png',sp:[1.6,62,11.38,33],hs:[1.6,62,12,33]},{src:'assets/mailbox-full.png',sp:[0.93,62.04,14.47,36.3],hs:[0.93,62,13.8,36.34]}]},
  2:{scene:'assets/level2/scene-empty.jpg',key:'nadalL2',types:'bnktj',first:'t',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
   st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1],[18,86,1]],
   asm:{hs:[7,31,21,48],ring:['assets/level2/ring-6.png',[7.29,30.69,21.35,49.21]],belt:[[19.5,66.5],[25,75.5]],drop:[[17,40],[17,56]],bar:[9.5,27.5,14,2.4]},   // assembler: tap area, output chute belt, where the toy drops in, progress bar
@@ -36,8 +35,7 @@ const LEVELS={
    ["assets/level2/ring-5.png", [89.21, 56.75, 10.79, 30.03]]],
   sledge:{src:'assets/level2/sledge.webp',pos:[63.1,52.38,28.65,43.12],out:'translate(15%,-19%) scale(.55)'},   // no sliding sprite yet: the sledge dims while it is away
   q3:[69.5,83],q0:[88.2,57],card:[91.5,47],
-  mail:[{src:null,sp:null,hs:[91,59.5,7.2,22.8]},{src:'assets/level2/pile.png',sp:[90.4, 74.74, 8.78, 9.92],hs:[91,59.5,8,25.2]}],
-  menuStars:[[66.4,83.4],[68.2,83.4],[69.9,83.4]]},
+  mail:[{src:null,sp:null,hs:[91,59.5,7.2,22.8]},{src:'assets/level2/pile.png',sp:[90.4, 74.74, 8.78, 9.92],hs:[91,59.5,8,25.2]}]},
  3:{scene:'assets/level3/scene.jpg',key:'nadalL3',types:'bnktj',first:'k',first2:'j',letters:[0,5,11,17,23,28.6,34,39,44,48.5,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113],stars:[14,20,26],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
   st:[[21.6,86.6,-1],[26,77.4,-1],[61.8,78,-1],[60.6,93.3,1],[60.6,93.3,1],[53.2,68.8,-1],[87.1,86.6,1]],
   asm:{hs:[40.2,26.5,15.6,37],ring:['assets/level3/ring-asm.png',[38.84,25.26,17.41,40.21]],belt:[[49.5,55.3],[53.9,61.9]],drop:[[45.4,39.7],[45.4,50.3]],bar:[41.7,21.5,13.5,2.4]},
@@ -49,8 +47,7 @@ const LEVELS={
   rings:[["assets/level3/ring-mailA.png",[1.64,64.15,12.13,28.44]],["assets/level3/ring-toy.png",[13.02,31.22,18.23,42.2]],["assets/level3/ring-wrap.png",[57.96,32.14,15.25,39.55]],["assets/level3/ring-sledge.png",[62.57, 69.44, 17.86, 26.06]],["assets/level3/ring-deer.png",[74.18,54.37,17.71,30.03]],["assets/level3/ring-mailA.png",[1.64,64.15,12.13,28.44]]],
   sledge:{src:'assets/level3/sledge.webp',pos:[62.8, 52.51, 28.35, 43.39],out:'translate(15%,-19%) scale(.55)'},
   q3:[65.5,84.5],q0:[12.3,66.2],card:[3,50],
-  mail:[{src:null,sp:null,hs:[1.9,64.8,11.5,27.8]},{src:'assets/level3/pile.png',sp:[2.2,84,6.5,7.3],hs:[1.9,64.8,11.5,27.8]}],
-  menuStars:[[28.6,77.8],[30.3,77.8],[32.0,77.8]]}
+  mail:[{src:null,sp:null,hs:[1.9,64.8,11.5,27.8]},{src:'assets/level3/pile.png',sp:[2.2,84,6.5,7.3],hs:[1.9,64.8,11.5,27.8]}]}
 };
 const $=id=>document.getElementById(id),st=$('stage'),elf=$('elf'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=()=>'bnk'[Math.random()*3|0];
 const G={mail:[rnd()],toyQ:[],wrapQ:[],mail2:[],asmQ:[],asm:null,ready:[],load:[],away:false,done:0};
@@ -82,11 +79,9 @@ function cnt(){const s=$('sn'),d=G.done,tg=L.stars.find(x=>d<x)||L.stars[2];s.te
  [...$('cs').children].forEach((e,i)=>{if(d>=L.stars[i]&&!e.classList.contains('on'))e.classList.add('on','pop')})}
 function finish(win,why){if(over)return;over=true;show();const n=G.done,s=win?(n>=L.stars[2]?3:n>=L.stars[1]?2:1):0;
  $('et').textContent=win?'Merry Christmas!':why==='spill'?'The mailbox overflowed!':'Sunrise!';
- $('es').innerHTML=win?[1,2,3].map(i=>'<span style="color:'+(i<=s?'#ffd54a':'rgba(255,255,255,.28)')+'">\u2605</span>').join(''):'';
+ $('es').innerHTML=win?[1,2,3].map(i=>i<=s?'<span class="sp" style="animation-delay:'+(.3+i*.28)+'s">\u2605</span>':'<span style="color:rgba(255,255,255,.28)">\u2605</span>').join(''):'';
  $('en').textContent=win?n+' presents delivered':n+' of '+L.stars[0]+' delivered';$('end').classList.add('on');
  if(s){try{if(s>(+localStorage.getItem(L.key)||0))localStorage.setItem(L.key,s)}catch(e){}}}
-function menuStars(){for(const n in LEVELS){let k=0;try{k=+localStorage.getItem(LEVELS[n].key)||0}catch(e){}
- LEVELS[n].menuStars.forEach((p,i)=>{if(i<k)$('menu').insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" style="position:absolute;left:'+p[0]+'%;top:'+p[1]+'%;width:1.55%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none"><path d="M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.4L12 17.8 5.5 21.6l1.6-7.4-5.6-5 7.4-.8z" fill="#ffcf3d" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/></svg>')})}}
 function setMail(o){if(o===ovm)return;ovm=o;const m=$('mail'),v=L.mail[+o],hs=$('h0');
  if(v.sp){m.style.display='';m.src=v.src;place(m,v.sp)}else m.style.display='none';place(hs,v.hs)}
 function setMail2(o){const v=L.mb2.mail[+o],m=$('mail2');if(v.sp){m.style.display='';m.src=v.src;place(m,v.sp)}else m.style.display='none'}
@@ -188,4 +183,19 @@ function startGame(n){$('menu').classList.add('off');applyLevel(n);let seen=fals
 
 /* ---------- boot: level 1 is shown behind the menu until a level is picked ---------- */
 applyLevel(1);show();
-$('lv1').onclick=()=>startGame(1);$('lv2').onclick=()=>startGame(2);$('lv3').onclick=()=>startGame(3);menuStars();
+/* level unlocking: a level opens once the previous one has been won (at least 1 star). Add ?unlock to the URL to open everything for testing. */
+const stars=n=>{try{return +localStorage.getItem(LEVELS[n].key)||0}catch(e){return 0}};
+const unlocked=n=>n===1||/[?&]unlock/.test(location.search)||stars(n-1)>=1;
+let toastT;function lockedHint(n){const t=$('mtoast');t.textContent='Complete Level '+(n-1)+' to unlock Level '+n;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);
+ const h=$('lv'+n);h.classList.remove('no');void h.offsetWidth;h.classList.add('no')}
+/* menu.jpg shows every level open with 3 gold stars. Locked levels get a grey house + padlock overlay on top (assets/menu/lockedN.png),
+   and unearned stars get a grey star overlay (assets/menu/starsN.png, clipped so only the unearned ones show). Positions are % of the menu. */
+const MENU={"2":{"locked":[63.616,64.683,9.226,20.37],"stars":[65.699,81.349,5.06,3.042]},"3":{"locked":[25.521,57.804,9.375,22.222],"stars":[27.753,76.323,5.134,3.042]},"4":{"locked":[28.795,21.032,9.077,19.577],"stars":[30.804,36.905,5.134,3.042]},"5":{"locked":[65.402,20.767,9.077,19.577],"stars":[67.336,36.64,5.134,3.042]},"6":{"locked":[42.932,25.0,14.583,32.011],"stars":[47.396,53.571,5.134,3.042]},"1":{"stars":[92.262,60.053,5.134,3.042]}};
+const menu=$('menu');
+for(const n in MENU){const m=MENU[n];
+ if(m.locked)menu.insertAdjacentHTML('afterbegin','<img class="mo" id="lo'+n+'" alt="" src="assets/menu/locked'+n+'.png" style="left:'+m.locked[0]+'%;top:'+m.locked[1]+'%;width:'+m.locked[2]+'%">');
+ menu.insertAdjacentHTML('afterbegin','<img class="mo" id="so'+n+'" alt="" src="assets/menu/stars'+n+'.png" style="display:none;left:'+m.stars[0]+'%;top:'+m.stars[1]+'%;width:'+m.stars[2]+'%">')}
+[1,2,3,4,5,6].forEach(n=>{const lv=LEVELS[n],u=lv?unlocked(n):false,lo=$('lo'+n),so=$('so'+n);
+ if(lo)lo.style.display=u?'none':'block';
+ const k=lv?stars(n):0;if(so){so.style.display=u&&k<3?'block':'none';so.style.clipPath='inset(0 0 0 '+(k/3*100)+'%)'}
+ const h=$('lv'+n);if(h){h.classList.toggle('lk',!u);h.onclick=()=>u?startGame(n):lockedHint(n)}});

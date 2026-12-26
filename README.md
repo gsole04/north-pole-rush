@@ -28,6 +28,12 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 - The sledge and reindeer are a separate sprite (`assets/level3/sledge.webp`) that slides out through the door like in level 2; `assets/level3/scene.jpg` is the scene without them.
 - Config: `mb2` (second mailbox), `first`/`first2` (fixed first letters for the tutorial) in `LEVELS[3]`.
 
+## Unlocking and the level map
+
+Level 1 is always open. Levels 2 and 3 open once the previous level has been won with at least one star (the best result is stored in `localStorage` under each level's `key`). Add `?unlock` to the URL to open every level for testing.
+
+`assets/menu.jpg` is the map with every level open and three gold stars. The game draws the other states on top of it, using small overlays cut from the old locked map (`assets/menu/`): `lockedN.png` (grey house, padlock, grey ribbon) for locked levels, and `starsN.png` (a row of three grey stars) clipped so that only the stars not yet earned show. Their positions live in the `MENU` constant in `game.js`. Levels 4 to 6 are not playable yet, so they always show the locked overlay.
+
 ## Levels
 
 - **Level 1** – the original workshop, with the tutorial.
