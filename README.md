@@ -18,6 +18,7 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 
 - **Tier 1** (ball, teddy bear, nutcracker) is unchanged: Toy Machine → Wrapping Machine → Sledge.
 - **Tier 2** (wooden train, jack-in-the-box) always takes the detour: Toy Machine → **Assembler** → Wrapping Machine → Sledge.
+- The toy machine hands out a **parts kit** (a tray of raw materials) for every toy that needs assembling; the assembler turns it into the finished toy. Sprites: `x0` is the kit, `xa` the assembled toy, `xk` the toy with its finished coat (kiln), `x2` the wrapped one. The wish card shows the finished toy.
 - The Assembler is an *active* station. Tap it once to drop the toy in, then keep tapping to crank (`CRANK` = 6 taps) until the bar above the machine fills. If the elf walks off to another station the progress is kept but nothing advances until you come back and crank. When the bar fills the finished toy slides out of the chute, ready for the Wrapping Machine. Only one toy is assembled at a time; the others wait in line.
 - The level 2 tutorial makes one wooden train step by step (mailbox, toy machine, assembler, wrapper) and ends with a recap of the two routes.
 
@@ -33,6 +34,23 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 Level 1 is always open. Levels 2 and 3 open once the previous level has been won with at least one star (the best result is stored in `localStorage` under each level's `key`). Add `?unlock` to the URL to open every level for testing.
 
 `assets/menu.jpg` is the map with every level open and three gold stars. The game draws the other states on top of it, using small overlays cut from the old locked map (`assets/menu/`): `lockedN.png` (grey house, padlock, grey ribbon) for locked levels, and `starsN.png` (a row of three grey stars) clipped so that only the stars not yet earned show. Their positions live in the `MENU` constant in `game.js`. Levels 4 to 6 are not playable yet, so they always show the locked overlay.
+
+## Level 4: the Kiln and the finished-coat toys
+
+Same layout as level 2 plus the **Kiln** (the big oven in the middle) and three new toys. What each toy goes through after the toy machine (`ROUTE` in `game.js`):
+
+| Toy | Route |
+|---|---|
+| Ball, Teddy Bear, Nutcracker | Toy Machine → Wrapping Machine → Sledge |
+| Train, Jack-in-the-Box | Toy Machine → Assembler → Wrapping Machine → Sledge |
+| Rocking Horse | Toy Machine → **Kiln** → Wrapping Machine → Sledge |
+| Bike, Pedal Car | Toy Machine → Assembler → **Kiln** → Wrapping Machine → Sledge |
+
+Bikes and pedal cars come out of the toy machine as a parts kit and become the real toy at the assembler; the kiln then gives them (and the rocking horse) their painted coat. The wish card in the mailbox shows the finished toy.
+
+The Kiln is a **passive** station, unlike the assembler: tap it to slide a toy in, then the elf is free. It holds 2 toys at once (`cap`), each heats for 7 s (`ms`), with a progress bar above the oven. When a toy is done it slides out and goes on to the next step by itself. The kiln has its own timer (`kilnTick`), so it also runs during the tutorial. The level 4 tutorial makes a rocking horse step by step and ends with a recap of the routes.
+
+The sledge and reindeer are the level 1 sprite (`assets/sledge.webp`) scaled down onto the carpet; the elf walks in straight lines because nothing is in the way. Level 4 opens when level 3 is won.
 
 ## Levels
 
