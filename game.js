@@ -211,7 +211,7 @@ function tutShow(){const [h,p,s,btn,pl]=L.tutSteps[tut],b=$('tb');$('tut').style
 $('tb').onclick=()=>{if(tut<L.tutSteps.length-1){tut++;tutShow()}else begin()};$('ts').onclick=()=>begin();
 function begin(){tut=-1;$('tut').style.display='none';$('tm').classList.remove('tp');$('sc').classList.remove('tp');try{localStorage.setItem('nadalTut'+lvl,'1')}catch(e){}
  T0=performance.now();L.letters.slice(1).forEach(s=>setTimeout(letter,s*1000));setInterval(tick,250);tick();show()}
-function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);   // the kiln runs on its own clock, also during the tutorial
+function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();   // the kiln runs on its own clock, also during the tutorial
  let seen=false;try{seen=!!localStorage.getItem('nadalTut'+n)}catch(e){}
  const tu=L.tutorial&&TUT&&!(TUTONCE&&seen);G.mail=[tu&&L.first?L.first:L.types[Math.random()*L.types.length|0]];G.mail2=tu&&L.first2?[L.first2]:[];cnt();show();   // tutorials start with fixed letters
  if(tu){tut=0;tutShow()}else begin()}
@@ -234,3 +234,71 @@ for(const n in MENU){const m=MENU[n];
  if(lo)lo.style.display=u?'none':'block';
  const k=lv?stars(n):0;if(so){so.style.display=u&&k<3?'block':'none';so.style.clipPath='inset(0 0 0 '+(k/3*100)+'%)'}
  const h=$('lv'+n);if(h){h.classList.toggle('lk',!u);h.onclick=()=>u?startGame(n):lockedHint(n)}});
+
+
+/* ---------- Recruiting: assistants unlocked with stars + jingle bells ----------
+   Stars are a REQUIREMENT (the total earned: sum of the best result of each level; never spent). Jingle bells are the in-game currency that IS spent;
+   they are obtained by paying (simulated for now, see PACKS). One assistant at a time can be active; it goes with the player to every level
+   (its bonus is not wired yet). All numbers below are placeholders. */
+const ASSIST=[
+ {id:'tio',name:'Tió de Nadal',origin:'Catalonia',stars:3,bells:50},
+ {id:'befana',name:'La Befana',origin:'Italy',stars:6,bells:80},
+ {id:'tomte',name:'El Tomte',origin:'Sweden',stars:9,bells:120},
+ {id:'olentzero',name:'Olentzero',origin:'Basque Country',stars:12,bells:160},
+ {id:'moroz',name:'Ded Moroz',origin:'Russia',stars:15,bells:220},
+ {id:'reis',name:'The Three Kings',origin:'Spain',stars:18,bells:300}];
+const FOLK={   // short folklore text of each assistant (the bonus line is still a placeholder)
+ tio:'A smiling log with a red barretina who lives in Catalan homes from December 8th. Kids feed him and cover him with a blanket, then tap him with sticks, singing, until he drops the gifts.',
+ befana:'A kindly old witch who flies on her broom on the night of January 5th. She fills the stockings of good children with sweets (and the naughty ones with coal) and sweeps the house before leaving.',
+ tomte:'A small bearded gnome who guards the farm at night. At Christmas he expects a bowl of porridge with butter: forget it and he plays tricks, but treat him well and the farm prospers.',
+ olentzero:'A jolly charcoal burner who comes down from the mountains on Christmas Eve, pipe in mouth, carrying a sack of toys and, they say, a bit of coal too.',
+ moroz:'Grandfather Frost, with his long blue coat and ice staff, brings the New Year gifts together with his granddaughter Snegurochka. Whatever his staff touches freezes in place.',
+ reis:'Melchior, Gaspar and Balthazar follow the star to Bethlehem and bring gifts on the night of January 5th. Kids leave their shoes by the window, with a treat for the kings and their camels.'};
+ASSIST.forEach(a=>{a.folk=FOLK[a.id];a.desc='Bonus coming soon.'});
+const RC={"cards":[[128,137,332,133],[507,137,330,133],[883,138,333,132],[127,309,333,132],[508,309,326,133],[884,310,333,131]],"alcove":[182,509,267,138]};   // card interiors + alcove, in px of the 1344x756 screen
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+if(/[?&]rich/.test(location.search)){ls.set('nadalBells',999);Object.keys(LEVELS).forEach(n=>{try{localStorage.setItem(LEVELS[n].key,3)}catch(e){}})}   // testing: plenty of bells and all stars
+const bellsOf=()=>ls.get('nadalBells',0);
+const starsTotal=()=>Object.keys(LEVELS).reduce((s,n)=>s+stars(+n),0);
+const PACKS=[[100,'0.99'],[300,'2.49'],[700,'4.99'],[1500,'9.99']];   // [bells, price in EUR]: simulated, no real payment
+const ownedL=()=>ls.get('nadalOwned',[]);
+const selId=()=>{const s=ls.get('nadalAssist',null);return ownedL().includes(s)?s:null};
+const BELL='<img src="assets/recruit/bell.png" alt="">';
+const P=(x,y,w,h)=>'left:'+x/13.44+'%;top:'+y/7.56+'%;width:'+w/13.44+'%;height:'+h/7.56+'%';
+function chipUpdate(){const c=$('chip'),s=selId();if(s){c.src='assets/recruit/portrait-'+s+'.webp';c.style.display='block'}else c.style.display='none'}
+function menuCoins(){$('mcoins').innerHTML='<span>'+BELL+' '+bellsOf()+'</span><span>\u2605 '+starsTotal()+'</span>';
+ $('rcb').classList.toggle('can',ASSIST.some(a=>!ownedL().includes(a.id)&&starsTotal()>=a.stars&&bellsOf()>=a.bells))}
+const FR=RC.cards.map(([x,y,w,h])=>[x-10,y-10,w+20,h+20]);   // gold frames around the card interiors
+const rec=document.createElement('div');rec.id='rec';
+rec.innerHTML='<img class="bg" src="assets/recruit/screen.jpg" alt="">'
+ +RC.cards.map((c,i)=>'<img class="lkc" id="rl'+i+'" alt="" src="assets/recruit/locked'+i+'.png" style="'+P(...c)+'">').join('')
+ +'<img class="lkc" id="ral" alt="" src="assets/recruit/alcove-lock.png" style="'+P(...RC.alcove)+'"><img id="rp" alt="" style="'+P(150,506,332,176)+'">'
+ +FR.map((f,i)=>'<div class="rc" id="rc'+i+'" style="'+P(...f)+'"><b class="act">\u2713</b></div>').join('')
+ +FR.map((f,i)=>'<div class="rt" id="rq'+i+'" style="'+P(f[0]+f[2]/2-82,f[1]+f[3]-31,164,28)+'"></div>').join('')
+ +'<div class="rt" id="rn" style="'+P(748,502,282,42)+';font-size:1.85cqw"></div><div id="rb" style="'+P(592,562,572,74)+'"></div><div class="rt" id="rpr" style="'+P(592,642,330,48)+'"></div>'
+ +'<div class="rt" id="rbt" style="'+P(936,641,244,46)+'"></div><div class="rt" id="rs" style="'+P(180,713,150,30)+'"></div><div class="rt" id="rbl" style="'+P(366,712,176,32)+'"></div><div class="rt" id="rback" style="'+P(22,16,128,36)+'">\u25C0 Menu</div>'
+ +'<div id="shop"><div id="shp"><div class="sh">Jingle bells</div><div class="ss">Simulated purchases: no real payment yet</div><div id="spk">'+PACKS.map((p,i)=>'<div class="pk" data-i="'+i+'">'+BELL+'<b>'+p[0]+'</b><span>'+p[1]+' \u20AC</span></div>').join('')+'</div><div id="scl">Close</div></div></div>';
+$('menu').insertAdjacentElement('afterend',rec);
+$('menu').insertAdjacentHTML('beforeend','<div id="mcoins" style="'+P(100,34,126,54)+'"></div><div id="rcb" style="'+P(480,706,380,46)+'"><span>RECRUITING</span></div>');
+let rview=0;
+function recRender(){const own=ownedL(),sel=selId(),sf=starsTotal(),bl=bellsOf();
+ ASSIST.forEach((a,i)=>{const o=own.includes(a.id);$('rl'+i).style.display=o?'none':'block';
+  $('rc'+i).classList.toggle('sel',i===rview);$('rc'+i).firstChild.style.display=a.id===sel?'flex':'none';
+  $('rq'+i).innerHTML=o?a.name:'\u2605 '+a.stars+' &nbsp;'+BELL+' '+a.bells});
+ const a=ASSIST[rview],o=own.includes(a.id),needS=sf<a.stars,needB=bl<a.bells,rp=$('rp');
+ $('ral').style.display=o?'none':'block';rp.style.display=o?'block':'none';if(o)rp.src='assets/recruit/portrait-'+a.id+'.webp';
+ $('rn').textContent=a.name;$('rb').innerHTML='<i>'+a.origin+'</i> '+a.folk+'<br><b>'+a.desc+'</b>';
+ $('rpr').innerHTML=o?(a.id===sel?'Active in your levels':'Recruited'):'Needs <span class="'+(needS?'no':'ok')+'">\u2605 '+a.stars+'</span> &nbsp; Cost <span class="'+(needB?'no':'ok')+'">'+BELL+' '+a.bells+'</span>';
+ const bt=$('rbt');bt.textContent=o?(a.id===sel?'DISMISS':'SELECT'):needS?'\u2605 '+a.stars+' NEEDED':needB?'GET BELLS':'RECRUIT';bt.classList.toggle('off',!o&&needS);
+ $('rs').textContent=sf+' earned';$('rbl').innerHTML=BELL+' '+bl+' <u>+</u>'}
+ASSIST.forEach((a,i)=>$('rc'+i).onclick=()=>{rview=i;recRender()});
+$('rbt').onclick=()=>{const a=ASSIST[rview],own=ownedL();
+ if(!own.includes(a.id)){if(starsTotal()<a.stars)return;if(bellsOf()<a.bells){openShop();return}ls.set('nadalBells',bellsOf()-a.bells);own.push(a.id);ls.set('nadalOwned',own);ls.set('nadalAssist',a.id)}
+ else ls.set('nadalAssist',selId()===a.id?null:a.id);
+ recRender();menuCoins()};
+$('rback').onclick=()=>{rec.style.display='none';menuCoins()};
+$('rcb').onclick=()=>{rview=Math.max(0,ASSIST.findIndex(a=>a.id===selId()));recRender();rec.style.display='block'};
+function openShop(){$('shop').classList.add('on')}
+$('rbl').onclick=openShop;$('scl').onclick=()=>$('shop').classList.remove('on');
+$('spk').onclick=e=>{const k=e.target.closest('.pk');if(!k)return;ls.set('nadalBells',bellsOf()+PACKS[+k.dataset.i][0]);recRender();menuCoins()};   // simulated purchase
+menuCoins();
