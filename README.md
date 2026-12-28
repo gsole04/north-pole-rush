@@ -52,6 +52,17 @@ The Kiln is a **passive** station, unlike the assembler: tap it to slide a toy i
 
 The sledge and reindeer are the level 1 sprite (`assets/sledge.webp`) scaled down onto the carpet; the elf walks in straight lines because nothing is in the way. Level 4 opens when level 3 is won.
 
+## Recruiting: assistants, stars and jingle bells
+
+The map has a **Recruiting** button (the wooden plank at the bottom) and a counter (top-left plank) with the jingle bells and the total stars. The Recruiting screen shows six assistants from around the world (`ASSIST` at the end of `game.js`): Tió de Nadal, La Befana, El Tomte, Olentzero, Ded Moroz and the Three Kings.
+
+- **Stars are a requirement, never spent.** Each assistant needs a number of total stars (the sum of the best result of each level).
+- **Jingle bells are the paid currency and are spent.** Each assistant also costs bells. Bells are not earned in levels: they come from the shop (the `+` next to the bell counter, or "GET BELLS" when you have the stars but not the bells). The shop is **simulated** for now: tapping a pack just adds the bells (`PACKS` in `game.js`). Hook a real payment in `$('spk').onclick`.
+- You can have **one assistant active** at a time. It is shown as a round medallion in the corner of every level. Its bonus is not wired yet (`desc` in `ASSIST` is a placeholder text). All prices are placeholders.
+- Saved in `localStorage`: `nadalBells`, `nadalOwned`, `nadalAssist`. Add `?rich` to the URL for testing (999 bells and 3 stars in every level).
+
+Art: `assets/recruit/screen.jpg` is the screen with every card unlocked and an empty alcove; `lockedN.png` and `alcove-lock.png` are the locked card interiors and the big padlock, cut from the all-locked version and drawn on top while the assistant is not recruited. `portrait-*.webp` are the assistants and `bell.png` is the currency. Names, prices, descriptions and buttons are drawn by code over the empty plaques.
+
 ## Levels
 
 - **Level 1** – the original workshop, with the tutorial.
