@@ -1,0 +1,20 @@
+/* ---------- letters, clock ---------- */
+function letter(){if(over)return;const box=L.mb2&&Math.random()<.5?G.mail2:G.mail;
+ if(box.length<9){box.push(L.types[Math.random()*L.types.length|0]);show()}else finish(false,'spill')}
+function burnFx(){const st=$('stage'),[x,y]=L.kiln.in[1];
+ [0,1,2].forEach(k=>{const d=document.createElement('div');d.className='sm';d.style.left=(x-3+k*3)+'%';d.style.top=y+'%';d.style.animationDelay=k*.15+'s';st.appendChild(d);setTimeout(()=>d.remove(),1800)});
+ const p=document.createElement('div');p.className='pop';p.textContent='Burnt!';p.style.left=x+'%';p.style.top=(y-9)+'%';st.appendChild(p);setTimeout(()=>p.remove(),1500)}
+function kilnTick(){if(!L.kiln)return;const now=performance.now(),total=kHeat()+kZone();
+ G.kiln.slice().forEach(it=>{const s=G.kiln.indexOf(it),b=$('kb'+s),ph=kPhase(it,now);
+  if(b){b.style.display='block';b.style.setProperty('--z',kHeat()/total*100+'%');b.firstChild.style.clipPath='inset(0 '+(100-(it.start?Math.min(1,(now-it.start)/total):0)*100)+'% 0 0)';b.classList.toggle('zone',ph==='zone'&&!it.claimed)}
+  if(ph==='burn'&&!it.claimed&&!it.burnt){it.burnt=true;burnFx();setTimeout(()=>{G.kiln.splice(G.kiln.indexOf(it),1);G.toyQ.push(it.t);show()},700)}});
+ for(let s=G.kiln.length;s<L.kiln.cap;s++){const b=$('kb'+s);if(b){b.style.display='none';b.classList.remove('zone')}}
+ const hot=G.kiln.some(it=>it.start&&!it.claimed&&!it.burnt&&kPhase(it,now)==='zone');if(hot!==kHot){kHot=hot;show()}}
+function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
+ $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
+ if(p>=1)finish(G.done>=L.stars[0])}
+
+function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();
+ let seen=false;try{seen=!!localStorage.getItem('nadalTut'+n)}catch(e){}
+ const tu=L.tutorial&&TUT&&!tutOff()&&!(TUTONCE&&seen);G.mail=[tu&&L.first?L.first:L.types[Math.random()*L.types.length|0]];G.mail2=tu&&L.first2?[L.first2]:[];cnt();show();
+ if(tu){tut=0;tutShow()}else begin()}
