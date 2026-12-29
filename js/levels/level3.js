@@ -1,5 +1,5 @@
 /* Level 3: layout, letters and tutorial. */
-LEVELS[3]={scene:'assets/level3/scene.jpg',key:'nadalL3',types:'bnktj',first:'k',first2:'j',letters:[0,5,11,17,23,28.6,34,39,44,48.5,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113],stars:[14,20,26],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
+LEVELS[3]={scene:'assets/level3/scene.jpg',key:'nadalL3',tio:{x:85,y:99,nav:['q1', 'q2']},types:'bnktj',first:'k',first2:'j',letters:[0,5,11,17,23,28.6,34,39,44,48.5,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113],stars:[14,20,26],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
   st:[[21.6,86.6,-1],[26,77.4,-1],[61.8,78,-1],[60.6,93.3,1],[60.6,93.3,1],[53.2,68.8,-1],[87.1,86.6,1]],
   asm:{hs:[40.2,26.5,15.6,37],ring:['assets/level3/ring-asm.png',[38.84,25.26,17.41,40.21]],belt:[[49.5,55.3],[53.9,61.9]],drop:[[45.4,39.7],[45.4,50.3]],bar:[41.7,21.5,13.5,2.4]},
   mb2:{hs:[91.5,62.2,5.8,19.8],ring:['assets/level3/ring-mailbox2.png',[90.4,61.11,7.29,12.96]],q:[96,62],card:[90.5,46],mail:[{src:null,sp:null},{src:'assets/shared/pile.png',sp:[93.2,76,6.5,7.3]}]},
