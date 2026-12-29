@@ -51,7 +51,7 @@ const LEVELS={
  4:{scene:'assets/level4/scene.jpg',key:'nadalL4',types:'bnktjhyc',first:'h',letters:[0.0, 7.2, 15.6, 23.5, 31.0, 37.9, 44.4, 50.4, 56.0, 61.3, 66.2, 70.9, 75.4, 79.6, 83.6, 87.6, 91.4, 95.2, 98.8, 102.2, 105.6, 108.8, 112.0, 115.0],stars:[12,17,22],tutorial:true,tutR:true,elfH:17,toyScale:0.65,
   st:[[31.6,91.3,-1],[32.7,80.7,-1],[64,88.6,-1],[69.6,97.2,1],[69.6,97.2,1],[41.7,77.4,-1],[31.6,91.3,-1],[49.5,79.4,1]],
   asm:{hs:[37,37.4,13.9,31.6],ring:['assets/level4/ring-asm.png',[36.98,37.43,13.91,31.61]],belt:[[42,63.2],[38.5,68.1]],drop:[[41.3,45.6],[41.3,55.6]],bar:[36.5,34.4,14,2.4]},
-  kiln:{hs:[49.3,42,18.2,34.9],ring:['assets/level4/ring-kiln.png',[49.33,42.06,18.23,34.92]],in:[[51.3,69.4],[59.5,65.5]],bars:[[52.3,41.2,6.2,2.1],[59.3,41.2,6.2,2.1]],cap:2,ms:7000},   // passive station: 2 toys heat at the same time for 7 s
+  kiln:{hs:[49.3,42,18.2,34.9],ring:['assets/level4/ring-kiln.png',[49.33,42.06,18.23,34.92]],in:[[51.3,69.4],[59.5,65.5]],bars:[[52.3,41.2,6.2,2.1],[59.3,41.2,6.2,2.1]],cap:2,heat:5000,zone:3500},   // 2 toys at once; each one heats for `heat` ms (cannot be taken out), then sits `zone` ms in the perfect zone (take it out now), then it burns
   belts:[[[25.7,64.8],[30.1,72.5]],[[71.3,77.4],[67.9,81.7]]],
   hs:[[22.1,74.5,6.9,25],[15.9,39.5,15.8,34.3],[66.6,46.6,13.8,36.9],[70.8,76.1,17.4,23.8],[83.6,67.9,13.7,22.6]],
   rings:[["assets/level4/ring-mail.png",[22.1,74.47,6.92,25.0]],["assets/level4/ring-toy.png",[15.92,39.55,15.77,34.26]],["assets/level4/ring-wrap.png",[66.59,46.56,13.76,36.9]],["assets/level4/ring-sledge.png",[70.76,76.06,17.41,23.81]],["assets/level4/ring-deer.png",[83.56,67.86,13.69,22.62]],["assets/level4/ring-mail.png",[22.1,74.47,6.92,25.0]]],
@@ -103,6 +103,10 @@ const K=(t,f)=>S[t+f]?t+f:t+'0';                 // sprite key for a toy form, f
 const fin=t=>S[t+'k']?t+'k':S[t+'a']?t+'a':t+'0';   // the finished toy, shown on the wish card
 const ht=k=>H[k[0]]*(R[k]||1);
 const fl=(k,a,b)=>flow(S[k],a,b,ht(k));
+const KB={heat:1,zone:1};   // kiln multipliers (the Olentzero bonus will change them: faster heating, wider perfect zone)
+const kHeat=()=>L.kiln.heat*KB.heat,kZone=()=>L.kiln.zone*KB.zone;
+let kHot=false;   // some toy is in the perfect zone right now
+function kPhase(it,now){if(!it.start)return 'load';const e=now-it.start;return e<kHeat()?'heat':(e<kHeat()+kZone()||tut>=0)?'zone':'burn'}   // no burning during the tutorial
 function show(){
  const full=!G.away&&G.load.length>0,ok=!over,ov=G.mail.length>=8,
  on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tutSt()));
@@ -113,7 +117,7 @@ function show(){
  if(L.mb2){setMail2(G.mail2.length>=8);$('r7').classList.toggle('on',ok&&G.mail2.length>0&&(tut<0||tutSt()===6));const q=$('q6');q.textContent=G.mail2.length;q.classList.toggle('z',!G.mail2.length)}
  if(L.asm){const w=!!G.asm;$('ab').style.display=w?'block':'none';if(w)$('abf').style.width=G.asm.p*100+'%';
   $('r6').classList.toggle('on',ok&&(w||G.asmQ.length>0)&&(tut<0||tutSt()===5))}
- if(L.kiln)$('r8').classList.toggle('on',ok&&G.kilnQ.length>0&&G.kiln.length<L.kiln.cap&&(tut<0||tutSt()===7))}
+ if(L.kiln){const r8=$('r8');r8.classList.toggle('on',ok&&((G.kilnQ.length>0&&G.kiln.length<L.kiln.cap)||kHot)&&(tut<0||tutSt()===7));r8.classList.toggle('hot',kHot)}}
 
 /* ---------- elf and actions ---------- */
 function route(a,b){   // shortest way between two stations over the level's waypoints (Dijkstra); returns the points to walk to
@@ -143,10 +147,12 @@ async function act(a){busy=true;show();const i=a.i,t=a.t;
   if(a.load)await fl(t+'0',L.asm.drop[0],L.asm.drop[1]);
   else{m.p=Math.min(1,Math.round((m.p+1/CRANK)*CRANK)/CRANK);show();await sleep(260);   // rounded so that CRANK taps land exactly on 1
    if(m.p>=1){G.asm=null;show();await fl(K(t,'a'),L.asm.belt[0],L.asm.belt[1]);nextQ(t,1).push(t);a.fin=true}}}
- if(i===7){await fl(K(t,'a'),L.kiln.in[0],L.kiln.in[1]);a.it.end=performance.now()+L.kiln.ms}   // kiln: the toy rides into the fire, then heats on its own
+ if(i===7){const it=a.it;   // kiln: load = the toy rides into the fire and starts heating; collect = it slides out of the perfect zone and moves on
+  if(a.load){await fl(K(t,'a'),L.kiln.in[0],L.kiln.in[1]);it.start=performance.now()}
+  else{await fl(t+'k',L.kiln.in[1],L.kiln.in[0]);G.kiln.splice(G.kiln.indexOf(it),1);nextQ(t,(ROUTE[t]||'').length).push(t)}}
  if(i===4){leave();await sleep(300)}
  else if(i===3){G.load[a.s].shown=true;const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump');await sleep(350)}
- }finally{elf.classList.remove('hop');busy=false;if(tut>=0&&a.i===tutSt()&&(a.i!==5||a.fin)){tut++;tutShow()}else show()}}
+ }finally{elf.classList.remove('hop');busy=false;if(tut>=0&&a.i===tutSt()&&(!L.tutSteps[tut][5]||a[L.tutSteps[tut][5]])){tut++;tutShow()}else show()}}
 function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tutSt())return;let a=null;
  if(i===0&&G.mail.length)a={i,t:G.mail.shift()};
  else if(i===6&&L.mb2&&G.mail2.length)a={i,t:G.mail2.shift()};
@@ -154,7 +160,9 @@ function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tutSt())ret
  else if(i===2&&G.wrapQ.length)a={i,t:G.wrapQ.shift()};
  else if(i===3&&!G.away&&G.load.length<4&&G.ready.length){a={i,t:G.ready.shift(),s:G.load.length};G.load.push({shown:false})}
  else if(i===4&&!G.away&&G.load.length>0){G.away=true;a={i}}
- else if(i===7&&L.kiln&&G.kilnQ.length&&G.kiln.length<L.kiln.cap){const it={t:G.kilnQ.shift(),end:0};G.kiln.push(it);a={i,t:it.t,it}}
+ else if(i===7&&L.kiln){const now=performance.now(),hot=G.kiln.find(it=>it.start&&!it.claimed&&kPhase(it,now)==='zone');   // tap = take out a toy that is in the perfect zone, otherwise load the next one
+  if(hot){hot.claimed=true;a={i,t:hot.t,it:hot,col:true}}
+  else if(G.kilnQ.length&&G.kiln.length<L.kiln.cap){const it={t:G.kilnQ.shift(),start:0};G.kiln.push(it);a={i,t:it.t,it,load:true}}}
  else if(i===5&&L.asm&&(G.asm||G.asmQ.length)){const n=!G.asm;if(n)G.asm={t:G.asmQ.shift(),p:0};a={i,t:G.asm.t,load:n}}
  if(!a){h.classList.remove('no');void h.offsetWidth;h.classList.add('no');return}
  act(a)}
@@ -163,11 +171,15 @@ for(let i=0;i<8;i++)$('h'+i).onclick=()=>tap(i);
 /* ---------- letters, clock ---------- */
 function letter(){if(over)return;const box=L.mb2&&Math.random()<.5?G.mail2:G.mail;   // with two mailboxes each letter lands in either one
  if(box.length<9){box.push(L.types[Math.random()*L.types.length|0]);show()}else finish(false,'spill')}
-function kilnTick(){
- if(L.kiln){const now=performance.now();   // passive station: items finish on their own while the elf is busy elsewhere
-  G.kiln.forEach((it,s)=>{const b=$('kb'+s);if(b){b.style.display='block';b.firstChild.style.width=(it.end?Math.min(1,(now-(it.end-L.kiln.ms))/L.kiln.ms)*100:0)+'%'}
-   if(it.end&&!it.out&&now>=it.end){it.out=true;fl(it.t+'k',L.kiln.in[1],L.kiln.in[0]).then(()=>{G.kiln.splice(G.kiln.indexOf(it),1);nextQ(it.t,(ROUTE[it.t]||'').length).push(it.t);show()})}});
-  for(let s=G.kiln.length;s<L.kiln.cap;s++){const b=$('kb'+s);if(b)b.style.display='none'}}}
+function burnFx(){const st=$('stage'),[x,y]=L.kiln.in[1];
+ [0,1,2].forEach(k=>{const d=document.createElement('div');d.className='sm';d.style.left=(x-3+k*3)+'%';d.style.top=y+'%';d.style.animationDelay=k*.15+'s';st.appendChild(d);setTimeout(()=>d.remove(),1800)});
+ const p=document.createElement('div');p.className='pop';p.textContent='Burnt!';p.style.left=x+'%';p.style.top=(y-9)+'%';st.appendChild(p);setTimeout(()=>p.remove(),1500)}
+function kilnTick(){if(!L.kiln)return;const now=performance.now(),total=kHeat()+kZone();   // the kiln has its own clock: it keeps running while the elf is busy and during the tutorial
+ G.kiln.slice().forEach(it=>{const s=G.kiln.indexOf(it),b=$('kb'+s),ph=kPhase(it,now);
+  if(b){b.style.display='block';b.style.setProperty('--z',kHeat()/total*100+'%');b.firstChild.style.clipPath='inset(0 '+(100-(it.start?Math.min(1,(now-it.start)/total):0)*100)+'% 0 0)';b.classList.toggle('zone',ph==='zone'&&!it.claimed)}
+  if(ph==='burn'&&!it.claimed&&!it.burnt){it.burnt=true;burnFx();setTimeout(()=>{G.kiln.splice(G.kiln.indexOf(it),1);G.toyQ.push(it.t);show()},700)}});   // ruined: the letter goes back to the toy machine
+ for(let s=G.kiln.length;s<L.kiln.cap;s++){const b=$('kb'+s);if(b){b.style.display='none';b.classList.remove('zone')}}
+ const hot=G.kiln.some(it=>it.start&&!it.claimed&&!it.burnt&&kPhase(it,now)==='zone');if(hot!==kHot){kHot=hot;show()}}
 function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
  if(p>=1)finish(G.done>=L.stars[0])}
@@ -187,7 +199,7 @@ const TS2=[
  ['Welcome to the Big Workshop!','Ho ho! Two new toys are on the wish lists: Wooden Trains and Jack-in-the-Boxes. They need a brand new machine, so let\u2019s build one together!',-1,'Let\u2019s go!'],
  ['Mailbox','A letter just arrived and it wishes for a Wooden Train! Tap the Mailbox to fetch it.',0,''],
  ['Toy Machine','Tap the Toy Machine to dispense the train kit. Trains and Jack-in-the-Boxes are Tier 2 toys: they come as a parts kit and must be built at the Assembler before wrapping!',1,''],
- ['Assembler','This machine needs YOU! Tap it to drop the kit in, then keep tapping to crank until the bar fills. Walk away and it pauses!',5,''],
+ ['Assembler','This machine needs YOU! Tap it to drop the kit in, then keep tapping to crank until the bar fills. Walk away and it pauses!',5,'','','fin'],
  ['Wrapping Machine','Ta-da, it\u2019s built! The finished train slides out of the chute. Now tap the Wrapping Machine to wrap it.',2,''],
  ['Two Routes','Balls, Teddy Bears and Nutcrackers go Toy Machine \u2192 Wrapping Machine \u2192 Sledge. Trains and Jack-in-the-Boxes take the Assembler detour before wrapping. Deliver at least %GOAL% presents!',-1,'Let\u2019s play!']];
 const TS3=[
@@ -199,8 +211,9 @@ const TS4=[
  ['Welcome to the Great Hall!','Ho ho! A new machine joins the line: the Kiln gives toys a lovely finished coat. Let\u2019s make a Rocking Horse!',-1,'Let\u2019s go!'],
  ['Mailbox','A letter just arrived and it wishes for a Rocking Horse! Tap the Mailbox to fetch it.',0,''],
  ['Toy Machine','Tap the Toy Machine to make the horse. Rocking Horses, Bikes and Pedal Cars can\u2019t be wrapped yet: they need the Kiln first!',1,''],
- ['Kiln','Tap the Kiln to slide the toy in. It heats on its own, so you are free to work elsewhere while it bakes. It holds two toys at once.',7,''],
- ['Wrapping Machine','Watch the bar above the Kiln. When it fills, the toy slides out and waits for you. Then tap the Wrapping Machine!',2,''],
+ ['Kiln','Tap the Kiln to slide the toy in. While it heats you can\u2019t take it out, so keep working! It holds two toys at once.',7,'','','load'],
+ ['Kiln','Watch the bar above the Kiln: when it turns green, tap the Kiln to take the toy out. Wait too long and it burns!',7,'','','col'],
+ ['Wrapping Machine','Perfect! Now tap the Wrapping Machine to wrap it.',2,''],
  ['Two Routes','Rocking Horse: Toy Machine \u2192 Kiln \u2192 Wrapping Machine. Bikes and Pedal Cars: Toy Machine \u2192 Assembler \u2192 Kiln \u2192 Wrapping Machine. Deliver at least %GOAL% presents!',-1,'Let\u2019s play!']];
 LEVELS[4].tutSteps=TS4;
 LEVELS[1].tutSteps=TS1;LEVELS[2].tutSteps=TS2;LEVELS[3].tutSteps=TS3;
@@ -236,10 +249,11 @@ for(const n in MENU){const m=MENU[n];
  const h=$('lv'+n);if(h){h.classList.toggle('lk',!u);h.onclick=()=>u?startGame(n):lockedHint(n)}});
 
 
-/* ---------- Recruiting: assistants unlocked with stars + jingle bells ----------
-   Stars are a REQUIREMENT (the total earned: sum of the best result of each level; never spent). Jingle bells are the in-game currency that IS spent;
-   they are obtained by paying (simulated for now, see PACKS). One assistant at a time can be active; it goes with the player to every level
-   (its bonus is not wired yet). All numbers below are placeholders. */
+/* ---------- Recruiting: assistants ----------
+   An assistant is unlocked EITHER by reaching its number of total stars (sum of the best result of each level; nothing is spent)
+   OR by paying jingle bells, the in-game currency, which is obtained by paying (simulated for now, see PACKS).
+   Name, story and bonus stay hidden until the assistant is unlocked. One assistant at a time can be active and goes with the player
+   to every level (its bonus is not wired yet). All numbers are placeholders. */
 const ASSIST=[
  {id:'tio',name:'Tió de Nadal',origin:'Catalonia',stars:3,bells:50},
  {id:'befana',name:'La Befana',origin:'Italy',stars:6,bells:80},
@@ -254,51 +268,67 @@ const FOLK={   // short folklore text of each assistant (the bonus line is still
  olentzero:'A jolly charcoal burner who comes down from the mountains on Christmas Eve, pipe in mouth, carrying a sack of toys and, they say, a bit of coal too.',
  moroz:'Grandfather Frost, with his long blue coat and ice staff, brings the New Year gifts together with his granddaughter Snegurochka. Whatever his staff touches freezes in place.',
  reis:'Melchior, Gaspar and Balthazar follow the star to Bethlehem and bring gifts on the night of January 5th. Kids leave their shoes by the window, with a treat for the kings and their camels.'};
-ASSIST.forEach(a=>{a.folk=FOLK[a.id];a.desc='Bonus coming soon.'});
+const BONUS={tio:'Drops a free wrapped present every so often. Tap him to make it happen.',befana:'Sweeps the waiting letters straight into the toy machine.',tomte:'Keeps cranking the assembler while you are busy elsewhere.',olentzero:'Makes the kiln heat faster and widens its perfect zone.',moroz:'Tap him to freeze the night for a few seconds.',reis:'Unlocks a secret level.'};
+ASSIST.forEach(a=>{a.folk=FOLK[a.id];a.bonus=BONUS[a.id]});
 const RC={"cards":[[128,137,332,133],[507,137,330,133],[883,138,333,132],[127,309,333,132],[508,309,326,133],[884,310,333,131]],"alcove":[182,509,267,138]};   // card interiors + alcove, in px of the 1344x756 screen
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 if(/[?&]rich/.test(location.search)){ls.set('nadalBells',999);Object.keys(LEVELS).forEach(n=>{try{localStorage.setItem(LEVELS[n].key,3)}catch(e){}})}   // testing: plenty of bells and all stars
 const bellsOf=()=>ls.get('nadalBells',0);
 const starsTotal=()=>Object.keys(LEVELS).reduce((s,n)=>s+stars(+n),0);
 const PACKS=[[100,'0.99'],[300,'2.49'],[700,'4.99'],[1500,'9.99']];   // [bells, price in EUR]: simulated, no real payment
-const ownedL=()=>ls.get('nadalOwned',[]);
-const selId=()=>{const s=ls.get('nadalAssist',null);return ownedL().includes(s)?s:null};
+const ownedL=()=>ls.get('nadalOwned',[]),seenL=()=>ls.get('nadalSeen',[]);
+const isOwned=a=>starsTotal()>=a.stars||ownedL().includes(a.id);   // by stars or bought with bells
+const isNew=a=>isOwned(a)&&!seenL().includes(a.id);
+const selId=()=>{const a=ASSIST.find(x=>x.id===ls.get('nadalAssist',null));return a&&isOwned(a)?a.id:null};
 const BELL='<img src="assets/recruit/bell.png" alt="">';
 const P=(x,y,w,h)=>'left:'+x/13.44+'%;top:'+y/7.56+'%;width:'+w/13.44+'%;height:'+h/7.56+'%';
 function chipUpdate(){const c=$('chip'),s=selId();if(s){c.src='assets/recruit/portrait-'+s+'.webp';c.style.display='block'}else c.style.display='none'}
-function menuCoins(){$('mcoins').innerHTML='<span>'+BELL+' '+bellsOf()+'</span><span>\u2605 '+starsTotal()+'</span>';
- $('rcb').classList.toggle('can',ASSIST.some(a=>!ownedL().includes(a.id)&&starsTotal()>=a.stars&&bellsOf()>=a.bells))}
+function menuCoins(){$('mcoins').innerHTML='<span>'+BELL+' '+bellsOf()+'</span><span>\u2605 '+starsTotal()+'</span>';$('rcb').classList.toggle('can',ASSIST.some(isNew))}   // dot on the button = something new to look at
 const FR=RC.cards.map(([x,y,w,h])=>[x-10,y-10,w+20,h+20]);   // gold frames around the card interiors
+const PLQ=[266,438];   // measured vertical centre of the name plaques (row 1, row 2)
 const rec=document.createElement('div');rec.id='rec';
 rec.innerHTML='<img class="bg" src="assets/recruit/screen.jpg" alt="">'
  +RC.cards.map((c,i)=>'<img class="lkc" id="rl'+i+'" alt="" src="assets/recruit/locked'+i+'.png" style="'+P(...c)+'">').join('')
  +'<img class="lkc" id="ral" alt="" src="assets/recruit/alcove-lock.png" style="'+P(...RC.alcove)+'"><img id="rp" alt="" style="'+P(150,506,332,176)+'">'
- +FR.map((f,i)=>'<div class="rc" id="rc'+i+'" style="'+P(...f)+'"><b class="act">\u2713</b></div>').join('')
- +FR.map((f,i)=>'<div class="rt" id="rq'+i+'" style="'+P(f[0]+f[2]/2-82,f[1]+f[3]-31,164,28)+'"></div>').join('')
- +'<div class="rt" id="rn" style="'+P(748,502,282,42)+';font-size:1.85cqw"></div><div id="rb" style="'+P(592,562,572,74)+'"></div><div class="rt" id="rpr" style="'+P(592,642,330,48)+'"></div>'
+ +FR.map((f,i)=>'<div class="rc" id="rc'+i+'" style="'+P(...f)+'"><b class="act">\u2713</b><b class="new">NEW</b></div>').join('')
+ +FR.map((f,i)=>'<div class="rt" id="rq'+i+'" style="'+P(f[0]+f[2]/2-82,PLQ[i<3?0:1]-14,164,28)+'"></div>').join('')
+ +'<div class="rt" id="rn" style="'+P(748,502,282,42)+';font-size:1.85cqw"></div><div id="rb" style="'+P(592,560,572,84)+'"></div><div class="rt" id="rpr" style="'+P(592,648,330,44)+'"></div>'
+ +'<div class="rt" id="rst" style="'+P(1052,507,122,30)+'">Story \u25B8</div>'
  +'<div class="rt" id="rbt" style="'+P(936,641,244,46)+'"></div><div class="rt" id="rs" style="'+P(180,713,150,30)+'"></div><div class="rt" id="rbl" style="'+P(366,712,176,32)+'"></div><div class="rt" id="rback" style="'+P(22,16,128,36)+'">\u25C0 Menu</div>'
- +'<div id="shop"><div id="shp"><div class="sh">Jingle bells</div><div class="ss">Simulated purchases: no real payment yet</div><div id="spk">'+PACKS.map((p,i)=>'<div class="pk" data-i="'+i+'">'+BELL+'<b>'+p[0]+'</b><span>'+p[1]+' \u20AC</span></div>').join('')+'</div><div id="scl">Close</div></div></div>';
+ +'<div class="rt" id="rtoast" style="'+P(372,318,600,64)+'"></div>'
+ +'<div class="mdl" id="shop"><div id="shp"><div class="sh">Jingle bells</div><div class="ss">Simulated purchases: no real payment yet</div><div id="spk">'+PACKS.map((p,i)=>'<div class="pk" data-i="'+i+'">'+BELL+'<b>'+p[0]+'</b><span>'+p[1]+' \u20AC</span></div>').join('')+'</div><div class="mbtn" id="scl">Close</div></div></div>'
+ +'<div class="mdl" id="story"><div id="stp"><img id="sti" alt=""><div id="stt"><h2 id="sth"></h2><i id="sto"></i><p id="stf"></p><p id="stb"></p></div></div><div class="mbtn" id="stc">Close</div></div>'
+ +'<div class="mdl" id="conf"><div id="cfp"><div id="cfm"></div><div id="cfb"><div class="mbtn" id="cfn">Cancel</div><div class="mbtn yes" id="cfy">Recruit</div></div></div></div>';
 $('menu').insertAdjacentElement('afterend',rec);
 $('menu').insertAdjacentHTML('beforeend','<div id="mcoins" style="'+P(100,34,126,54)+'"></div><div id="rcb" style="'+P(480,706,380,46)+'"><span>RECRUITING</span></div>');
-let rview=0;
-function recRender(){const own=ownedL(),sel=selId(),sf=starsTotal(),bl=bellsOf();
- ASSIST.forEach((a,i)=>{const o=own.includes(a.id);$('rl'+i).style.display=o?'none':'block';
-  $('rc'+i).classList.toggle('sel',i===rview);$('rc'+i).firstChild.style.display=a.id===sel?'flex':'none';
-  $('rq'+i).innerHTML=o?a.name:'\u2605 '+a.stars+' &nbsp;'+BELL+' '+a.bells});
- const a=ASSIST[rview],o=own.includes(a.id),needS=sf<a.stars,needB=bl<a.bells,rp=$('rp');
- $('ral').style.display=o?'none':'block';rp.style.display=o?'block':'none';if(o)rp.src='assets/recruit/portrait-'+a.id+'.webp';
- $('rn').textContent=a.name;$('rb').innerHTML='<i>'+a.origin+'</i> '+a.folk+'<br><b>'+a.desc+'</b>';
- $('rpr').innerHTML=o?(a.id===sel?'Active in your levels':'Recruited'):'Needs <span class="'+(needS?'no':'ok')+'">\u2605 '+a.stars+'</span> &nbsp; Cost <span class="'+(needB?'no':'ok')+'">'+BELL+' '+a.bells+'</span>';
- const bt=$('rbt');bt.textContent=o?(a.id===sel?'DISMISS':'SELECT'):needS?'\u2605 '+a.stars+' NEEDED':needB?'GET BELLS':'RECRUIT';bt.classList.toggle('off',!o&&needS);
+let rview=0,rtT,pend=null;
+function toast(t){const e=$('rtoast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(rtT);rtT=setTimeout(()=>e.classList.remove('on'),2400)}
+function recRender(){const sel=selId(),sf=starsTotal(),bl=bellsOf(),a=ASSIST[rview],o=isOwned(a);
+ ASSIST.forEach((x,i)=>{const ow=isOwned(x),c=$('rc'+i);$('rl'+i).style.display=ow?'none':'block';
+  c.classList.toggle('sel',i===rview);c.querySelector('.act').style.display=x.id===sel?'flex':'none';c.querySelector('.new').style.display=isNew(x)&&i!==rview?'flex':'none';
+  $('rq'+i).innerHTML=ow?x.name:'\u2605 '+x.stars+' <em>or</em> '+BELL+' <span class="'+(bl>=x.bells?'ok':'no')+'">'+x.bells+'</span>'});
+ if(o&&!seenL().includes(a.id))ls.set('nadalSeen',seenL().concat(a.id));   // looking at a new assistant clears its NEW tag
+ const rp=$('rp');$('ral').style.display=o?'none':'block';rp.style.display=o?'block':'none';if(o)rp.src='assets/recruit/portrait-'+a.id+'.webp';
+ $('rn').textContent=o?a.name:'???';
+ $('rb').innerHTML=o?'<div class="fk"><i>'+a.origin+'</i> '+a.folk+'</div><b>'+a.bonus+'</b>':'<div class="fk"><i>Locked</i> A mysterious helper from far away. Unlock them to discover their story and what they can do for you.</div>';
+ $('rst').style.display=o?'flex':'none';
+ $('rpr').innerHTML='<div>'+(o?(a.id===sel?'Active in your levels':'Ready to join you'):'Reach <span class="no">\u2605 '+a.stars+'</span> (you have '+sf+')<br>or pay <span class="'+(bl>=a.bells?'ok':'no')+'">'+BELL+' '+a.bells+'</span>')+'</div>';
+ const bt=$('rbt');bt.innerHTML=o?(a.id===sel?'DISMISS':'SELECT'):bl>=a.bells?'BUY '+BELL+' '+a.bells:'GET BELLS';
  $('rs').textContent=sf+' earned';$('rbl').innerHTML=BELL+' '+bl+' <u>+</u>'}
-ASSIST.forEach((a,i)=>$('rc'+i).onclick=()=>{rview=i;recRender()});
-$('rbt').onclick=()=>{const a=ASSIST[rview],own=ownedL();
- if(!own.includes(a.id)){if(starsTotal()<a.stars)return;if(bellsOf()<a.bells){openShop();return}ls.set('nadalBells',bellsOf()-a.bells);own.push(a.id);ls.set('nadalOwned',own);ls.set('nadalAssist',a.id)}
- else ls.set('nadalAssist',selId()===a.id?null:a.id);
- recRender();menuCoins()};
-$('rback').onclick=()=>{rec.style.display='none';menuCoins()};
-$('rcb').onclick=()=>{rview=Math.max(0,ASSIST.findIndex(a=>a.id===selId()));recRender();rec.style.display='block'};
+ASSIST.forEach((a,i)=>$('rc'+i).onclick=()=>{rview=i;recRender();menuCoins()});
 function openShop(){$('shop').classList.add('on')}
+$('rbt').onclick=()=>{const a=ASSIST[rview];
+ if(!isOwned(a)){if(bellsOf()<a.bells){openShop();return}pend=a;$('cfm').innerHTML='Recruit this assistant for<br>'+BELL+' <b>'+a.bells+'</b> jingle bells?';$('conf').classList.add('on');return}
+ ls.set('nadalAssist',selId()===a.id?null:a.id);recRender();menuCoins()};
+$('cfn').onclick=()=>{$('conf').classList.remove('on');pend=null};
+$('cfy').onclick=()=>{const a=pend;$('conf').classList.remove('on');pend=null;if(!a||bellsOf()<a.bells)return;
+ ls.set('nadalBells',bellsOf()-a.bells);ls.set('nadalOwned',ownedL().concat(a.id));ls.set('nadalAssist',a.id);ls.set('nadalSeen',seenL().concat(a.id));
+ recRender();menuCoins();toast(a.name+' joined your team!');if(navigator.vibrate)navigator.vibrate(20)};
+$('rst').onclick=()=>{const a=ASSIST[rview];$('sti').src='assets/recruit/portrait-'+a.id+'.webp';$('sth').textContent=a.name;$('sto').textContent=a.origin;$('stf').textContent=a.folk;$('stb').textContent='Bonus: '+a.bonus;$('story').classList.add('on')};
+$('stc').onclick=()=>$('story').classList.remove('on');
 $('rbl').onclick=openShop;$('scl').onclick=()=>$('shop').classList.remove('on');
+document.querySelectorAll('#rec .mdl').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){m.classList.remove('on');if(m.id==='conf')pend=null}}));   // tap outside to close
 $('spk').onclick=e=>{const k=e.target.closest('.pk');if(!k)return;ls.set('nadalBells',bellsOf()+PACKS[+k.dataset.i][0]);recRender();menuCoins()};   // simulated purchase
+$('rback').onclick=()=>{rec.style.display='none';menuCoins()};
+$('rcb').onclick=()=>{const n=ASSIST.findIndex(isNew),s=ASSIST.findIndex(a=>a.id===selId());rview=n>=0?n:Math.max(0,s);recRender();rec.style.display='block'};
 menuCoins();

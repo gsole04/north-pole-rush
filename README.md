@@ -48,20 +48,25 @@ Same layout as level 2 plus the **Kiln** (the big oven in the middle) and three 
 
 Bikes and pedal cars come out of the toy machine as a parts kit and become the real toy at the assembler; the kiln then gives them (and the rocking horse) their painted coat. The wish card in the mailbox shows the finished toy.
 
-The Kiln is a **passive** station, unlike the assembler: tap it to slide a toy in, then the elf is free. It holds 2 toys at once (`cap`), each heats for 7 s (`ms`), with a progress bar above the oven. When a toy is done it slides out and goes on to the next step by itself. The kiln has its own timer (`kilnTick`), so it also runs during the tutorial. The level 4 tutorial makes a rocking horse step by step and ends with a recap of the routes.
+The Kiln has **three phases** for every toy, shown by the bar above the oven (two toys at once, `cap`):
+1. **Heating** (orange, `heat` = 5 s): the toy can't be taken out yet. Tapping the kiln does nothing, so the elf is free to work elsewhere.
+2. **Perfect zone** (green, `zone` = 3.5 s): the kiln glows and tapping it takes the toy out; it goes on to the next step. The moment of the tap is what counts, even if the elf needs a moment to walk there.
+3. **Burnt**: if the zone runs out, the toy is ruined (smoke and "Burnt!") and its letter goes back to the toy machine, so the work has to be redone.
+
+While a toy is in the perfect zone, tapping the kiln collects it; otherwise tapping loads the next waiting toy. The kiln has its own timer (`kilnTick`), so it also runs during the tutorial, where toys never burn. The Olentzero bonus will use the `KB` multipliers (`heat`, `zone`) to heat faster and widen the perfect zone. The level 4 tutorial makes a rocking horse step by step (including loading and taking it out) and ends with a recap of the routes.
 
 The sledge and reindeer are the level 1 sprite (`assets/sledge.webp`) scaled down onto the carpet; the elf walks in straight lines because nothing is in the way. Level 4 opens when level 3 is won.
 
 ## Recruiting: assistants, stars and jingle bells
 
-The map has a **Recruiting** button (the wooden plank at the bottom) and a counter (top-left plank) with the jingle bells and the total stars. The Recruiting screen shows six assistants from around the world (`ASSIST` at the end of `game.js`): Tió de Nadal, La Befana, El Tomte, Olentzero, Ded Moroz and the Three Kings.
+The map has a **Recruiting** button (the wooden plank at the bottom, with a dot when there is a new assistant to look at) and a counter (top-left plank) with the jingle bells and the total stars. The Recruiting screen shows six assistants from around the world (`ASSIST` at the end of `game.js`): Tió de Nadal, La Befana, El Tomte, Olentzero, Ded Moroz and the Three Kings.
 
-- **Stars are a requirement, never spent.** Each assistant needs a number of total stars (the sum of the best result of each level).
-- **Jingle bells are the paid currency and are spent.** Each assistant also costs bells. Bells are not earned in levels: they come from the shop (the `+` next to the bell counter, or "GET BELLS" when you have the stars but not the bells). The shop is **simulated** for now: tapping a pack just adds the bells (`PACKS` in `game.js`). Hook a real payment in `$('spk').onclick`.
-- You can have **one assistant active** at a time. It is shown as a round medallion in the corner of every level. Its bonus is not wired yet (`desc` in `ASSIST` is a placeholder text). All prices are placeholders.
-- Saved in `localStorage`: `nadalBells`, `nadalOwned`, `nadalAssist`. Add `?rich` to the URL for testing (999 bells and 3 stars in every level).
+- **Unlock with stars OR with bells, never both.** Reaching an assistant's number of total stars (3, 6, 9, 12, 15, 18; the sum of the best result of each level) unlocks it for free, and nothing is spent. Or you can pay its price in **jingle bells** at any time (with a confirmation). Bells are spent and come from the shop (the `+` next to the bell counter, or "GET BELLS" when you can't afford one). The shop is **simulated** for now: tapping a pack just adds the bells (`PACKS` in `game.js`). Hook a real payment in `$('spk').onclick`.
+- **Details are hidden until unlocked**: a locked assistant shows its silhouette, the padlock, "???", and only its two ways to unlock it. Once unlocked you see its name, a short folklore text (`FOLK`), its bonus (`BONUS`) and a "Story" button with the same text in a larger size.
+- You can have **one assistant active** at a time. It is shown as a round medallion in the corner of every level. Its bonus is not wired yet. All prices are placeholders.
+- Saved in `localStorage`: `nadalBells`, `nadalOwned` (bought with bells), `nadalAssist` (the active one), `nadalSeen` (to show the NEW tag). Add `?rich` to the URL for testing (999 bells and 3 stars in every level).
 
-Art: `assets/recruit/screen.jpg` is the screen with every card unlocked and an empty alcove; `lockedN.png` and `alcove-lock.png` are the locked card interiors and the big padlock, cut from the all-locked version and drawn on top while the assistant is not recruited. `portrait-*.webp` are the assistants and `bell.png` is the currency. Names, prices, descriptions and buttons are drawn by code over the empty plaques.
+Art: `assets/recruit/screen.jpg` is the screen with every card unlocked and an empty alcove; `lockedN.png` and `alcove-lock.png` are the locked card interiors and the big padlock, cut from the all-locked version and drawn on top while the assistant is locked. `portrait-*.webp` are the assistants and `bell.png` is the currency. Names, prices, texts and buttons are drawn by code over the empty plaques.
 
 ## Levels
 
