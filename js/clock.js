@@ -14,7 +14,7 @@ function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
  if(p>=1)finish(G.done>=L.stars[0])}
 
-function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();
+function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();tioSetup();
  let seen=false;try{seen=!!localStorage.getItem('nadalTut'+n)}catch(e){}
  const tu=L.tutorial&&TUT&&!tutOff()&&!(TUTONCE&&seen);G.mail=[tu&&L.first?L.first:L.types[Math.random()*L.types.length|0]];G.mail2=tu&&L.first2?[L.first2]:[];cnt();show();
  if(tu){tut=0;tutShow()}else begin()}

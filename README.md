@@ -12,7 +12,7 @@ The level starts with a short **tutorial**: a welcome banner, then the first pre
 - Tap the **sledge** to load a finished gift (it holds up to 4). Tap the **reindeer** to send it off. It can leave partly loaded, but never empty. It comes back through the door after a while.
 - Deliver at least **12 presents** before the night-to-sunrise bar fills (3 minutes). You can deliver more for extra stars.
 - If the mailbox overflows, you lose the level. The mailbox changes to the overflowing one at 8 letters; a letter arriving with 9 already waiting makes it spill.
-- Letters arrive on a fixed schedule: **24 in total on level 1** (20 on level 2) (the first at the start, the last at ~127 s). That is also the maximum number of presents you can send, so **3★ means delivering every single letter**. Stars at sunrise: **1★** 12+ presents, **2★** 16+, **3★** all 24 on level 1 (all 20 on level 2). The counter on the time bar always shows the next star target (12 → 16 → 24 on level 1) and three small stars light up as you reach each one. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
+- Letters arrive on a fixed schedule: **30 in total on level 1** (20 on level 2) (the first at the start, the last at ~152 s). Without the Tió, that is also the maximum number of presents you can send, and **3★ allows missing two letters on level 1** (none on level 2). Stars at sunrise: **1★** 12+ presents, **2★** 20+, **3★** 28+ on level 1 (all 20 on level 2). The counter on the time bar always shows the next star target (12 → 20 → 28 on level 1) and three small stars light up as you reach each one. The best result is saved in the browser (`localStorage` key `nadalL1`) and shown on the menu.
 
 ## Assembler and Tier 2 toys (level 2)
 
@@ -104,6 +104,7 @@ js/
   scene.js        level setup, rendering, helpers
   elf.js          elf movement, actions, taps
   clock.js        letters, kiln and night timers, game start
+  tio.js          Tió de Nadal assistant
   tutorial.js     tutorial engine
   menu.js         level map and unlocking
   recruit.js      assistants and jingle bells
