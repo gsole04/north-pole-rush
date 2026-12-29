@@ -262,7 +262,7 @@ const BONUS={tio:'Drops a free wrapped present every so often. Tap him to make i
 ASSIST.forEach(a=>{a.folk=FOLK[a.id];a.bonus=BONUS[a.id]});
 const RC={"cards":[[128,137,332,133],[507,137,330,133],[883,138,333,132],[127,309,333,132],[508,309,326,133],[884,310,333,131]],"alcove":[182,509,267,138]};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-if(/[?&]rich/.test(location.search)){ls.set('nadalBells',999)}   // Change 1: don't write stars for every level
+if(/[?&]rich/.test(location.search)){ls.set('nadalBells',999)}
 const bellsOf=()=>ls.get('nadalBells',0);
 const starsTotal=()=>Object.keys(LEVELS).reduce((s,n)=>s+stars(+n),0);
 const PACKS=[[100,'0.99'],[300,'2.49'],[700,'4.99'],[1500,'9.99']];
@@ -323,22 +323,27 @@ $('rback').onclick=()=>{rec.style.display='none';menuCoins()};
 $('rcb').onclick=()=>{const n=ASSIST.findIndex(isNew),s=ASSIST.findIndex(a=>a.id===selId());rview=n>=0?n:Math.max(0,s);recRender();rec.style.display='block'};
 menuCoins();
 
-/* ---------- Change 2 & 3: resilient fullscreen toggle with pseudo-fullscreen fallback ---------- */
-function fsSupported(){const el=st;return !!(el&&(el.requestFullscreen||el.webkitRequestFullscreen))}
+/* ---------- fullscreen + orientation lock helper ---------- */
 function isPseudoFs(){return st.classList.contains('fs-sim')}
-function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||isPseudoFs())}
+function isNativeFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function isFs(){return isNativeFs()||isPseudoFs()}
+function syncFsBtn(){const b=$('fsbtn');if(b)b.classList.toggle('on',isFs())}
+async function lockLandscape(){
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+}
 async function toggleFullscreen(){
  const el=st;
- if(document.fullscreenElement||document.webkitFullscreenElement){
+ if(isNativeFs()){
   try{await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch(e){}
-  st.classList.remove('fs-sim');return}
- if(isPseudoFs()){st.classList.remove('fs-sim');return}
+  st.classList.remove('fs-sim');syncFsBtn();return}
+ if(isPseudoFs()){st.classList.remove('fs-sim');syncFsBtn();return}
  const req=el.requestFullscreen||el.webkitRequestFullscreen;
  if(req){
-  try{const p=req.call(el);if(p&&p.catch)await p.catch(()=>{throw new Error('fs_rejected')});return}
-  catch(e){st.classList.add('fs-sim');return}}
- st.classList.add('fs-sim');
+  try{const p=req.call(el);if(p&&p.catch)await p.catch(()=>{throw new Error('fs_rejected')});await lockLandscape();syncFsBtn();return}
+  catch(e){st.classList.add('fs-sim');await lockLandscape();syncFsBtn();return}}
+ st.classList.add('fs-sim');await lockLandscape();syncFsBtn();
 }
 window.toggleFullscreen=toggleFullscreen;
-document.addEventListener('fullscreenchange',()=>{$('fsbtn')?.classList.toggle('on',isFs())});
-document.addEventListener('webkitfullscreenchange',()=>{$('fsbtn')?.classList.toggle('on',isFs())});
+document.addEventListener('fullscreenchange',syncFsBtn);
+document.addEventListener('webkitfullscreenchange',syncFsBtn);
+syncFsBtn();
