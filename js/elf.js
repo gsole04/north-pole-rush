@@ -1,13 +1,14 @@
 /* ---------- elf and actions ---------- */
 function route(a,b){
  const N=L.nav,P={};ST.forEach((s,i)=>P['s'+i]=s);Object.assign(P,N.n);const adj={},d={['s'+a]:0},prev={},q=new Set(Object.keys(P));
- const dist=(u,v)=>Math.hypot(P[u][0]-P[v][0],(P[u][1]-P[v][1])*.56);
+ const dist=(u,v)=>Math.hypot(P[u][0]-P[v][0],(P[u][1]-P[v][1])*(L.tall?1.126:.56));
  N.e.forEach(([u,v])=>{(adj[u]=adj[u]||[]).push(v);(adj[v]=adj[v]||[]).push(u)});
  while(q.size){let u=null;q.forEach(k=>{if(d[k]!==undefined&&(u===null||d[k]<d[u]))u=k});if(u===null||u==='s'+b)break;q.delete(u);
   (adj[u]||[]).forEach(v=>{const nd=d[u]+dist(u,v);if(d[v]===undefined||nd<d[v]){d[v]=nd;prev[v]=u}})}
  const r=[];for(let k='s'+b;k&&k!=='s'+a;k=prev[k])r.unshift(P[k]);return r}
 async function go(i){const pts=L.nav&&i!==cur?route(cur,i):[ST[i]];cur=i;elf.style.transitionTimingFunction=L.nav?'linear':'';
- for(const [x,y] of pts){const dx=x-ex,dist=Math.hypot(dx,(y-ey)*.56),ms=dist<1?0:(L.nav?60:350)+dist*22;
+ const k=L.tall?1.126:.56;
+ for(const [x,y,,slow=1] of pts){const dx=x-ex,dist=Math.hypot(dx,(y-ey)*k),ms=dist<1?0:((L.nav?60:350)+dist*22)*slow;
   if(ms){elf.classList.toggle('f',dx<0);elf.style.transitionDuration=ms+'ms';elf.classList.add('walk');elf.style.left=x+'%';elf.style.top=y+'%';ex=x;ey=y;await sleep(ms);elf.classList.remove('walk')}}
  elf.classList.toggle('f',ST[i][2]<0)}
 async function leave(){G.done+=G.load.length;cnt();
