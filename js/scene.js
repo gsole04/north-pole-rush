@@ -43,11 +43,11 @@ let kHot=false;
 function kPhase(it,now){if(!it.start)return 'load';const e=now-it.start;return e<kHeat()?'heat':(e<kHeat()+kZone()||tut>=0)?'zone':'burn'}
 function show(){
  const full=!G.away&&G.load.length>0,ok=!over,ov=G.mail.length>=8,
- on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<4&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tutSt()));
+ on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<CAP()&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tutSt()));
  setMail(ov);$('r0').classList.toggle('on',on[0]&&!ov);$('r5').classList.toggle('on',on[0]&&ov);
  [1,2,3].forEach(i=>$('r'+i).classList.toggle('on',on[i]));$('r4').classList.toggle('on',full&&ok&&(tut<0||tutSt()===4));
  const q=$('q0');q.textContent=G.mail.length;q.classList.toggle('z',!G.mail.length);
- $('q3').textContent=G.load.filter(x=>x.shown).length+'/4';
+ $('q3').textContent=G.load.filter(x=>x.shown).length+'/'+CAP();
  if(L.mb2){setMail2(G.mail2.length>=8);$('r7').classList.toggle('on',ok&&G.mail2.length>0&&(tut<0||tutSt()===6));const q=$('q6');q.textContent=G.mail2.length;q.classList.toggle('z',!G.mail2.length)}
  if(L.asm){const w=!!G.asm;$('ab').style.display=w?'block':'none';if(w)$('abf').style.width=G.asm.p*100+'%';
   $('r6').classList.toggle('on',ok&&(w||G.asmQ.length>0)&&(tut<0||tutSt()===5))}

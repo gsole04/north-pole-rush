@@ -37,8 +37,8 @@ function tap(i){const h=$('h'+i);if(over||busy)return;if(tut>=0&&i!==tutSt())ret
  if(i===0&&G.mail.length)a={i,t:G.mail.shift()};
  else if(i===6&&L.mb2&&G.mail2.length)a={i,t:G.mail2.shift()};
  else if(i===1&&G.toyQ.length)a={i,t:G.toyQ.shift()};
- else if(i===2&&G.wrapQ.length)a={i,t:G.wrapQ.shift()};
- else if(i===3&&!G.away&&G.load.length<4&&G.ready.length){a={i,t:G.ready.shift(),s:G.load.length};G.load.push({shown:false})}
+ else if(i===2&&santaAct!==2&&G.wrapQ.length)a={i,t:G.wrapQ.shift()};
+ else if(i===3&&!G.away&&G.load.length<CAP()&&G.ready.length){a={i,t:G.ready.shift(),s:G.load.length};G.load.push({shown:false})}
  else if(i===4&&!G.away&&G.load.length>0){G.away=true;a={i}}
  else if(i===7&&L.kiln){const now=performance.now(),hot=G.kiln.find(it=>it.start&&!it.claimed&&kPhase(it,now)==='zone');
   if(hot){hot.claimed=true;a={i,t:hot.t,it:hot,col:true}}

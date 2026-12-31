@@ -22,7 +22,7 @@ async function tioTap(){const el=$('tio');if(over||busy||tut>=0)return;
   const t=L.types[Math.random()*L.types.length|0],{x,y}=L.tio,[sx,sy,sww,sh]=L.hs[3];
   tioPop('\ud83c\udf81');
   await fl(t+'2',[x-4,y-9],[sx+sww/2,sy+sh/2]);
-  if(!G.away&&G.load.length<4){G.load.push({shown:true});const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump')}
+  if(!G.away&&G.load.length<CAP()){G.load.push({shown:true});const q=$('q3');q.classList.remove('bump');void q.offsetWidth;q.classList.add('bump')}
   else G.ready.push(t);   // sledge full or away: it waits for a tap
   tioWait=TIO.every}
  finally{delete sw.dataset.f;elf.style.visibility='';busy=false;show()}}
