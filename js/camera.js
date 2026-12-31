@@ -1,10 +1,11 @@
 /* ---------- tall levels: the camera follows the elf, markers stand in for the other floor ---------- */
 const ICON=['\u2709\ufe0f','\ud83e\uddf8','\ud83c\udf81','\ud83d\udef7','\ud83e\udd8c','\u2699\ufe0f','','\ud83d\udd25','\ud83e\udeb5'];
 function camStart(){const box=$('marks');world.classList.add('tall');
+ const up2=new Image();up2.src=L.frontUp;up2.id='front2';up2.alt='';world.append(up2);
  box.innerHTML=ICON.map((c,i)=>'<button type="button" class="mk" data-i="'+i+'" style="left:'+L.mx[i]+'%"><span>'+c+'</span><b></b><u><i></i><i></i></u></button>').join('');
  [...box.children].forEach(el=>el.onpointerdown=()=>{const i=+el.dataset.i;i===8?tioTap():tap(i)});
  const frame=()=>{const y=elf.offsetTop/world.offsetHeight*100,{up,down,y0,y1}=L.cam,t=Math.max(0,Math.min(1,(y-y0)/(y1-y0))),c=up+(down-up)*t;
-  world.style.top=-2*c+'%';elf.style.height=L.elfH*(.9+.1*t)+'%';marks(t<.5);requestAnimationFrame(frame)};frame()}
+  world.style.top=-2*c+'%';elf.style.height=L.elfH*(.9+.1*t)+'%';up2.style.display=y<66.5?'':'none';marks(t<.5);requestAnimationFrame(frame)};frame()}
 /* [has something to do, badge text] for station i */
 function need(i){switch(i){
  case 0:return [G.mail.length,G.mail.length];case 1:return [G.toyQ.length,G.toyQ.length];case 2:return [G.wrapQ.length,G.wrapQ.length];
