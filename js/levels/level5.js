@@ -3,7 +3,7 @@ LEVELS[5]={scene:'assets/level5/scene.jpg',key:'nadalL5',tall:true,types:'bnktjh
  letters:[0,9,19,28,37,45,53,60,67,74,80,86,92,98,104,110,116,122],stars:[8,12,16],elfH:8.5,toyScale:.32,
  front:'assets/level5/rails.webp',frontUp:'assets/level5/rails-up.webp',   // frontUp only covers the elf on the upper flight
  cam:{up:16,down:47,y0:57,y1:77},                          // camera per floor, and the stretch of stairs where it travels
- mx:[34.1,40.2,70.2,70.9,85.6,67.5,0,54.2,46],                          // screen x of each station's off-screen marker
+ mx:[32,40,63,72,81,67.5,0,52,42],                          // screen x of each station's off-screen marker
  tio:{x:46,y:79,nav:['s0','s2','s3','s4','s7','f']},
  st:[[40.5,82.3,-1],[47.4,54.1,-1],[72.5,79.5,-1],[62.5,90.4,1],[62.5,90.4,1],[69.4,56.2,-1],[40.5,82.3,-1],[52.1,80.0,1]],
  nav:{n:{f:[29.9,82.9],a:[27.7,81,0,2.4],b:[19.2,67.7,0,2.4],c:[19.5,65.3,0,2.4],d:[29.3,53,0,2.4],m:[34.1,53.7,0,2]},e:[['s0', 's2'], ['s0', 's3'], ['s0', 's4'], ['s0', 's7'], ['s0', 'f'], ['s2', 's3'], ['s2', 's4'], ['s2', 's7'], ['s2', 'f'], ['s3', 's4'], ['s3', 's7'], ['s3', 'f'], ['s4', 's7'], ['s4', 'f'], ['s7', 'f'], ['f', 'a'], ['a', 'b'], ['b', 'c'], ['c', 'd'], ['d', 'm'], ['m', 's1'], ['m', 's5'], ['s1', 's5']]},
