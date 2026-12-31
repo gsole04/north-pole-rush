@@ -1,7 +1,7 @@
 /* ---------- level setup ---------- */
 function place(el,g){el.style.left=g[0]+'%';el.style.top=g[1]+'%';if(g.length>2){el.style.width=g[2]+'%';el.style.height=g[3]+'%'}}
 function applyLevel(n){L=LEVELS[n];lvl=n;ST=L.st;ex=ST[0][0];ey=ST[0][1];cur=0;ovm=null;
- st.style.backgroundImage='url('+L.scene+')';
+ world.style.backgroundImage='url('+L.scene+')';
  for(let i=0;i<5;i++)place($('h'+i),L.hs[i]);
  const r6=$('r6');if(L.asm){r6.src=L.asm.ring[0];place(r6,L.asm.ring[1]);r6.style.display=''}else r6.style.display='none';
  const b2=L.mb2,h6=$('h6'),r7=$('r7'),q6=$('q6');
@@ -13,10 +13,11 @@ function applyLevel(n){L=LEVELS[n];lvl=n;ST=L.st;ex=ST[0][0];ey=ST[0][1];cur=0;o
  const si=$('slimg');if(L.sledge){si.style.display='';si.src=L.sledge.src;place(si,L.sledge.pos)}else si.style.display='none';
  if(L.dim){$('dimS').setAttribute('points',L.dim.s);$('dimR').setAttribute('points',L.dim.r)}
  place($('q3'),L.q3);place($('q0'),L.q0);place($('card'),L.card);
+ $('front').src=L.front||PX;$('front').style.display=L.front?'':'none';
  elf.style.height=L.elfH+'%';elf.style.left=ex+'%';elf.style.top=ey+'%'}
 
 /* ---------- helpers ---------- */
-function mk(src,x,y,h){const i=new Image();i.src=src;i.className='it';i.style.height=h*L.toyScale+'%';i.style.left=x+'%';i.style.top=y+'%';st.append(i);return i}
+function mk(src,x,y,h){const i=new Image();i.src=src;i.className='it';i.style.height=h*L.toyScale+'%';i.style.left=x+'%';i.style.top=y+'%';world.append(i);return i}
 function fade(i){i.style.opacity=0;setTimeout(()=>i.remove(),600)}
 async function flow(src,a,b,h){const x=mk(src,a[0],a[1],h);x.style.animation='none';x.style.opacity=0;x.style.transform='translate(-50%,-50%) scale(.4)';void x.offsetWidth;
  x.style.transition='left 1.1s linear,top 1.1s linear,transform .7s,opacity .3s';x.style.opacity=1;x.style.transform='translate(-50%,-50%) scale(1)';x.style.left=b[0]+'%';x.style.top=b[1]+'%';

@@ -1,7 +1,7 @@
 /* ---------- letters, clock ---------- */
 function letter(){if(over)return;const box=L.mb2&&Math.random()<.5?G.mail2:G.mail;
  if(box.length<9){box.push(L.types[Math.random()*L.types.length|0]);show()}else finish(false,'spill')}
-function burnFx(){const st=$('stage'),[x,y]=L.kiln.in[1];
+function burnFx(){const st=world,[x,y]=L.kiln.in[1];
  [0,1,2].forEach(k=>{const d=document.createElement('div');d.className='sm';d.style.left=(x-3+k*3)+'%';d.style.top=y+'%';d.style.animationDelay=k*.15+'s';st.appendChild(d);setTimeout(()=>d.remove(),1800)});
  const p=document.createElement('div');p.className='pop';p.textContent='Burnt!';p.style.left=x+'%';p.style.top=(y-9)+'%';st.appendChild(p);setTimeout(()=>p.remove(),1500)}
 function kilnTick(){if(!L.kiln)return;const now=performance.now(),total=kHeat()+kZone();
@@ -14,7 +14,7 @@ function tick(){const p=Math.min(1,(performance.now()-T0)/DUR);
  $('tf').style.clipPath='inset(0 '+((1-(TM.fx0+p*(TM.fx1-TM.fx0)))*100).toFixed(2)+'% 0 0)';
  if(p>=1)finish(G.done>=L.stars[0])}
 
-function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();tioSetup();
+function startGame(n){$('menu').classList.add('off');applyLevel(n);if(L.kiln)setInterval(kilnTick,100);chipUpdate();tioSetup();if(L.tall)camStart();
  let seen=false;try{seen=!!localStorage.getItem('nadalTut'+n)}catch(e){}
  const tu=L.tutorial&&TUT&&!tutOff()&&!(TUTONCE&&seen);G.mail=[tu&&L.first?L.first:L.types[Math.random()*L.types.length|0]];G.mail2=tu&&L.first2?[L.first2]:[];cnt();show();
  if(tu){tut=0;tutShow()}else begin()}
