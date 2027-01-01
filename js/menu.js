@@ -13,3 +13,18 @@ for(const n in MENU){const m=MENU[n];
  if(lo)lo.style.display=u?'none':'block';
  const k=lv?stars(n):0;if(so){so.style.display=u&&k<3?'block':'none';so.style.clipPath='inset(0 0 0 '+(k/3*100)+'%)'}
  const h=$('lv'+n);if(h){h.classList.toggle('lk',!u);h.onclick=()=>u?startGame(n):lockedHint(n)}});
+/* The locked houses and earned stars are painted into the map, so it all scales as one picture and nothing can drift. */
+(async()=>{const map=new Image();map.src='assets/menu/map.jpg';
+ const over=[...menu.querySelectorAll('img.mo')].filter(i=>i.style.display!=='none');
+ try{
+  await Promise.all([map,...over].map(i=>i.decode()));
+  const c=document.createElement('canvas'),W=c.width=map.naturalWidth,H=c.height=map.naturalHeight,g=c.getContext('2d');
+  g.drawImage(map,0,0);
+  for(const i of over){const n=i.id.slice(2),star=i.id.startsWith('so'),[x,y]=MENU[n][star?'stars':'locked'];
+   const cut=star?Math.round(stars(+n)/3*i.naturalWidth):0,dx=Math.round(x/100*W),dy=Math.round(y/100*H),w=i.naturalWidth-cut;
+   const k=star?MENU[n].stars[2]/100*W/i.naturalWidth:1;   // locked art is already at the map's scale
+   g.drawImage(i,cut,0,w,i.naturalHeight,dx+cut*k,dy,w*k,i.naturalHeight*k)}
+  menu.style.backgroundImage='url('+c.toDataURL('image/jpeg',.94)+')';
+  over.forEach(i=>i.style.display='none');
+ }catch(e){}   // if the browser refuses, the separate images stay as they are
+})();

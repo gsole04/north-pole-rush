@@ -1,5 +1,5 @@
 /* Level 2: layout, letters and tutorial. */
-LEVELS[2]={scene:'assets/level2/scene.jpg',key:'nadalL2',tio:{x:91,y:100,nav:['e']},types:'bnktj',first:'t',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
+LEVELS[2]={scene:'assets/level2/scene.jpg',key:'nadalL2',mix:[12,8,0,0],tio:{x:91,y:100,nav:['e']},types:'bnktj',first:'t',letters:[0,5,13.0,20.6,27.8,34.6,41.0,47.0,52.6,57.8,62.6,67.0,71.0,75.0,79.0,83.0,87.0,91.0,95.0,99.0],stars:[12,16,20],tutorial:true,tutR:true,elfH:18,toyScale:0.8,
   st:[[88.5,85,1],[62,64,1],[52.5,91,-1],[61,94,1],[61,94,1],[18,86,1]],
   asm:{hs:[7,31,21,48],ring:['assets/level2/ring-asm.png',[7.29,30.69,21.35,49.21]],belt:[[19.5,66.5],[25,75.5]],drop:[[17,40],[17,56]],bar:[9.5,27.5,14,2.4]},
   nav:{n:{a:[24.55,87.3],b:[29,97.2],c:[48.4,98.1],d:[67,98.1],e:[81.1,98.1],f:[81.8,89.9]},
