@@ -1,5 +1,5 @@
 /* Level 5: two floors. Positions are % of the whole 938x1056 world, which is twice the height of the screen. */
-LEVELS[5]={scene:'assets/level5/scene.jpg',key:'nadalL5',tall:true,types:'bnktjhyc',
+LEVELS[5]={scene:'assets/level5/scene.jpg',key:'nadalL5',mix:[7,4,3,4],tall:true,types:'bnktjhyc',
  letters:[0,9,19,28,37,45,53,60,67,74,80,86,92,98,104,110,116,122],stars:[8,12,16],elfH:8.5,toyScale:.32,
  front:'assets/level5/rails.webp',frontUp:'assets/level5/rails-up.webp',   // frontUp only covers the elf on the upper flight
  cam:{up:16,down:47,y0:57,y1:77},                          // camera per floor, and the stretch of stairs where it travels

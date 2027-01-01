@@ -1,5 +1,6 @@
 /* Level 6: Santa's hall. Same building as level 5, with Santa's three acts (js/santa.js). */
 LEVELS[6]=Object.assign(JSON.parse(JSON.stringify(LEVELS[5])),{
+ mix:[13,9,4,8],
  scene:"assets/level6/scene.jpg",
  key:"nadalL6",
  letters:[0.0,3.8,7.6,11.4,15.2,19.0,22.8,26.6,30.4,34.2,38.0,41.8,45.6,49.4,53.2,57.0,60,64,68,72,76,80,84,88,92,96,100,104,116,125,134,143,152,161],
