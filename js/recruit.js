@@ -1,11 +1,11 @@
 /* ---------- Recruiting: assistants ---------- */
 const ASSIST=[
- {id:'tio',name:'Tió de Nadal',origin:'Catalonia',stars:3,bells:50},
- {id:'befana',name:'La Befana',origin:'Italy',stars:6,bells:80},
- {id:'tomte',name:'El Tomte',origin:'Sweden',stars:9,bells:120},
- {id:'olentzero',name:'Olentzero',origin:'Basque Country',stars:12,bells:160},
- {id:'moroz',name:'Ded Moroz',origin:'Russia',stars:15,bells:220},
- {id:'reis',name:'The Three Kings',origin:'Spain',stars:18,bells:300}];
+ {id:'tio',name:'Tió de Nadal',origin:'Catalonia',stars:3,bells:90},
+ {id:'befana',name:'La Befana',origin:'Italy',stars:6,bells:95},
+ {id:'tomte',name:'El Tomte',origin:'Sweden',stars:9,bells:100},
+ {id:'olentzero',name:'Olentzero',origin:'Basque Country',stars:12,bells:90},
+ {id:'moroz',name:'Ded Moroz',origin:'Russia',stars:15,bells:100},
+ {id:'reis',name:'The Three Kings',origin:'Spain',stars:18,bells:95}];
 const FOLK={
  tio:'A smiling log with a red barretina who lives in Catalan homes from December 8th. Kids feed him and cover him with a blanket, then tap him with sticks, singing, until he drops the gifts.',
  befana:'A kindly old witch who flies on her broom on the night of January 5th. She fills the stockings of good children with sweets (and the naughty ones with coal) and sweeps the house before leaving.',
@@ -39,7 +39,7 @@ rec.innerHTML='<img class="bg" src="assets/recruit/screen.jpg" alt="">'
  +FR.map((f,i)=>'<div class="rt" id="rq'+i+'" style="'+P(f[0]+f[2]/2-82,PLQ[i<3?0:1]-14,164,28)+'"></div>').join('')
  +'<div class="rt" id="rn" style="'+P(748,502,282,42)+';font-size:1.85cqw"></div><div id="rb" style="'+P(592,560,572,84)+'"></div><div class="rt" id="rpr" style="'+P(592,648,330,44)+'"></div>'
  +'<div class="rt" id="rst" style="'+P(1052,507,122,30)+'">Story \u25B8</div>'
- +'<div class="rt" id="rbt" style="'+P(936,641,244,46)+'"></div><div class="rt" id="rs" style="'+P(180,713,150,30)+'"></div><div class="rt" id="rbl" style="'+P(366,712,176,32)+'"></div><div class="rt" id="rback" style="'+P(22,16,128,36)+'">\u25C0 Menu</div>'
+ +'<div class="rt" id="rbt" style="'+P(936,641,244,46)+'"></div><div class="rt" id="rs" style="'+P(180,713,150,30)+'"></div><div class="rt" id="rbl" style="'+P(364,712,124,32)+'"></div><div class="rt" id="rback" style="'+P(22,16,128,36)+'">\u25C0 Menu</div>'
  +'<div class="rt" id="rtoast" style="'+P(372,318,600,64)+'"></div>'
  +'<div class="mdl" id="shop"><div id="shp"><div class="sh">Jingle bells</div><div class="ss">Simulated purchases: no real payment yet</div><div id="spk">'+PACKS.map((p,i)=>'<div class="pk" data-i="'+i+'">'+BELL+'<b>'+p[0]+'</b><span>'+p[1]+' \u20AC</span></div>').join('')+'</div><div class="mbtn" id="scl">Close</div></div></div>'
  +'<div class="mdl" id="story"><div id="stp"><img id="sti" alt=""><div id="stt"><h2 id="sth"></h2><i id="sto"></i><p id="stf"></p><p id="stb"></p></div></div><div class="mbtn" id="stc">Close</div></div>'
@@ -60,9 +60,9 @@ function recRender(){const sel=selId(),sf=starsTotal(),bl=bellsOf(),a=ASSIST[rvi
  $('rn').textContent=o?a.name:'???';
  $('rb').innerHTML=o?'<div class="fk"><i>'+a.origin+'</i> '+a.folk+'</div><b>'+a.bonus+'</b>':'<div class="fk sealed"><i>Locked</i> A mysterious helper from far away. Unlock them to discover their story and what they can do for you.</div>';
  $('rst').style.display=o?'flex':'none';
- $('rpr').innerHTML='<div>'+(o?(a.id===sel?'Active in your levels':'Ready to join you'):'Reach <span class="no">\u2605 '+a.stars+'</span> (you have '+sf+')<br>or pay <span class="'+(bl>=a.bells?'ok':'no')+'">'+BELL+' '+a.bells+'</span>')+'</div>';
+ $('rpr').innerHTML='<div>'+(o?(a.id===sel?'Active in your levels':'Ready to join you'):'Reach <span class="no">\u2605 '+a.stars+'</span><br>or pay <span class="'+(bl>=a.bells?'ok':'no')+'">'+BELL+' '+a.bells+'</span>')+'</div>';
  const bt=$('rbt');bt.innerHTML=o?(a.id===sel?'DISMISS':'SELECT'):bl>=a.bells?'BUY '+BELL+' '+a.bells:'GET BELLS';
- $('rs').textContent=sf+' earned';$('rbl').innerHTML=BELL+' '+bl+' <u>+</u>'}
+ $('rs').textContent=sf+' earned';$('rbl').innerHTML=bl+' <u>+</u>'}
 ASSIST.forEach((a,i)=>$('rc'+i).onclick=()=>{rview=i;recRender();menuCoins()});
 function openShop(){$('shop').classList.add('on')}
 $('rbt').onclick=()=>{const a=ASSIST[rview];
