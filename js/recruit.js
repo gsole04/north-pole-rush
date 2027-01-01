@@ -58,7 +58,7 @@ function recRender(){const sel=selId(),sf=starsTotal(),bl=bellsOf(),a=ASSIST[rvi
  if(o&&!seenL().includes(a.id))ls.set('nadalSeen',seenL().concat(a.id));
  const rp=$('rp');$('ral').style.display=o?'none':'block';rp.style.display=o?'block':'none';if(o)rp.src='assets/recruit/portrait-'+a.id+'.webp';
  $('rn').textContent=o?a.name:'???';
- $('rb').innerHTML=o?'<div class="fk"><i>'+a.origin+'</i> '+a.folk+'</div><b>'+a.bonus+'</b>':'<div class="fk"><i>Locked</i> A mysterious helper from far away. Unlock them to discover their story and what they can do for you.</div>';
+ $('rb').innerHTML=o?'<div class="fk"><i>'+a.origin+'</i> '+a.folk+'</div><b>'+a.bonus+'</b>':'<div class="fk sealed"><i>Locked</i> A mysterious helper from far away. Unlock them to discover their story and what they can do for you.</div>';
  $('rst').style.display=o?'flex':'none';
  $('rpr').innerHTML='<div>'+(o?(a.id===sel?'Active in your levels':'Ready to join you'):'Reach <span class="no">\u2605 '+a.stars+'</span> (you have '+sf+')<br>or pay <span class="'+(bl>=a.bells?'ok':'no')+'">'+BELL+' '+a.bells+'</span>')+'</div>';
  const bt=$('rbt');bt.innerHTML=o?(a.id===sel?'DISMISS':'SELECT'):bl>=a.bells?'BUY '+BELL+' '+a.bells:'GET BELLS';
