@@ -1,7 +1,9 @@
 /* ---------- settings and quit ---------- */
 const tutOff=()=>ls.get('nadalNoTut',false);
 function stutLabel(){$('stut').textContent='Tutorials: '+(tutOff()?'Off':'On')}
-$('stgb').onclick=()=>{stutLabel();$('settings').classList.add('on')};
+function scntLabel(){$('scnt').textContent='Station counters: '+(ls.get('nadalCounters',false)?'On':'Off')}
+$('scnt').onclick=()=>{ls.set('nadalCounters',!ls.get('nadalCounters',false));scntLabel()};
+$('stgb').onclick=()=>{stutLabel();scntLabel();$('settings').classList.add('on')};
 $('stut').onclick=()=>{ls.set('nadalNoTut',!tutOff());stutLabel()};
 let rstT;
 $('srst').onclick=()=>{const b=$('srst');

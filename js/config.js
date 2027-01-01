@@ -9,4 +9,5 @@ const ROUTE={t:'a',j:'a',h:'k',y:'ak',c:'ak'};
 /* One entry per level. letters = arrival time (s) of every letter (its length is the most presents you can send, i.e. the 3-star target); stars = presents for 1, 2, 3 stars. st = elf standing spots [x,y,facing] for mailbox, toy machine, wrapping machine, sledge, reindeer.
    belts = [start,end] of each machine's conveyor. hs = tap areas. rings = outline glows (mailbox, toy, wrap, sledge, reindeer, full mailbox). */
 const LEVELS={};
+const CAP=()=>L.cap||4;   // presents one sledge carries
 const PX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // blank image: the glow comes from CSS
