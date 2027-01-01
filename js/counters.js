@@ -1,5 +1,6 @@
 /* ---------- how much is waiting at each station ---------- */
 function countsStart(){
+ if(!ls.get('nadalCounters',false))return;   // optional, see Settings
  const at={1:[L.hs[1],()=>G.toyQ.length],2:[L.hs[2],()=>G.wrapQ.length],3:[L.hs[3],()=>G.ready.length]};
  if(L.asm)at[5]=[L.asm.hs,()=>G.asmQ.length];
  if(L.kiln)at[7]=[L.kiln.hs,()=>G.kilnQ.length];

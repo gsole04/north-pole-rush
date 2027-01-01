@@ -41,7 +41,11 @@ const KB={heat:1,zone:1};
 const kHeat=()=>L.kiln.heat*KB.heat,kZone=()=>L.kiln.zone*KB.zone;
 let kHot=false;
 function kPhase(it,now){if(!it.start)return 'load';const e=now-it.start;return e<kHeat()?'heat':(e<kHeat()+kZone()||tut>=0)?'zone':'burn'}
+function mailWarn(el,n){el.classList.toggle('warn',n===7);el.classList.toggle('danger',n>=8)}
+let mailPeak=0;
 function show(){
+ mailWarn($('q0'),G.mail.length);mailWarn($('q6'),G.mail2.length);
+ const top=Math.max(G.mail.length,G.mail2.length);if(top>=8&&mailPeak<8&&!over&&navigator.vibrate)navigator.vibrate([60,60,60]);mailPeak=top;
  const full=!G.away&&G.load.length>0,ok=!over,ov=G.mail.length>=8,
  on=[G.mail.length>0,G.toyQ.length>0,G.wrapQ.length>0,!G.away&&G.load.length<CAP()&&G.ready.length>0].map((v,i)=>v&&ok&&(tut<0||i===tutSt()));
  setMail(ov);$('r0').classList.toggle('on',on[0]&&!ov);$('r5').classList.toggle('on',on[0]&&ov);

@@ -18,6 +18,7 @@ function marks(upView){const now=performance.now();
  for(const el of $('marks').children){const i=+el.dataset.i,[on,text]=need(i),upper=(L.up||[1,5]).includes(i),show=!over&&!!on&&upper!==upView;
   el.classList.toggle('on',show);if(!show)continue;el.classList.toggle('top',upper);
   el.children[1].textContent=text;
+  if(i===0||i===6)mailWarn(el,on);
   if(i===7){let hot=false,late=false;[...el.children[2].children].forEach((bar,s)=>{const it=G.kiln[s];bar.style.display=it?'block':'none';if(!it)return;
     const e=it.start?now-it.start:0,all=kHeat()+kZone();bar.style.setProperty('--p',Math.min(100,e/all*100)+'%');
     if(kPhase(it,now)==='zone'&&!it.claimed){hot=true;if(all-e<1200)late=true}});
