@@ -127,3 +127,7 @@ body{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 .cq.stored{background:#2f6b35}
 .santa{opacity:0;transition:opacity .9s;pointer-events:none;z-index:3}.santa.on{opacity:1}
 .toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:20;pointer-events:none;background:#fbf3df;color:#4a2c10;border:3px solid #a3341f;border-radius:999px;padding:.4em 1em;font:700 clamp(12px,2vw,24px) Georgia,serif;white-space:nowrap}
+#q0.warn,#q6.warn,.mk.warn b{background:#e8930c;animation:mw .9s ease-in-out infinite alternate}
+#q0.danger,#q6.danger,.mk.danger b{background:#d3261a;box-shadow:0 0 10px 4px #ff5a3c;animation:mw .35s ease-in-out infinite alternate}
+.mk.danger{border-color:#d3261a;box-shadow:0 0 14px 5px #ff5a3c}
+@keyframes mw{to{scale:1.35}}
