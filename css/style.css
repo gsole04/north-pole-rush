@@ -131,3 +131,4 @@ body{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 #q0.danger,#q6.danger,.mk.danger b{background:#d3261a;box-shadow:0 0 10px 4px #ff5a3c;animation:mw .35s ease-in-out infinite alternate}
 .mk.danger{border-color:#d3261a;box-shadow:0 0 14px 5px #ff5a3c}
 @keyframes mw{to{scale:1.35}}
+#rec #rb .fk.sealed{margin-top:1.1cqw}
