@@ -3,7 +3,7 @@ LEVELS[6]=Object.assign(JSON.parse(JSON.stringify(LEVELS[5])),{
  scene:"assets/level6/scene.jpg",
  key:"nadalL6",
  letters:[0.0,3.8,7.6,11.4,15.2,19.0,22.8,26.6,30.4,34.2,38.0,41.8,45.6,49.4,53.2,57.0,60,64,68,72,76,80,84,88,92,96,100,104,116,125,134,143,152,161],
- stars:[10,20,30],
+ stars:[10,16,22],
  cap:10,
  up:[1,5,6],
  front:"assets/level6/rails.webp",
